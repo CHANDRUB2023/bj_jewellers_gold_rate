@@ -33,6 +33,7 @@ app/build/
 
 # Backups and logs
 backups/
+backend/backups/
 *.log
 
 # Python backend ignores

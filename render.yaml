@@ -4,15 +4,15 @@
 
 services:
   - type: web
-    name: bj-jewellers-backend
+    name: bj-jewellers
     runtime: python
     rootDir: backend
     buildCommand: "pip install -r requirements.txt"
     startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
-    plan: standard
-    region: singapore # Closest to Tamil Nadu / South India
+    plan: free
+    region: singapore # Free tier region closest to Tamil Nadu
     healthCheckPath: /health
-    autoDeploy: false
+    autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.10

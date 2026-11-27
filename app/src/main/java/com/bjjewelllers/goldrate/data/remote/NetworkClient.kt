@@ -13,7 +13,7 @@ object NetworkClient {
 
     private const val PREFS_NAME = "bj_network_settings"
     private const val KEY_SERVER_BASE_URL = "server_base_url"
-    private const val DEFAULT_BASE_URL = "http://localhost:8000/"
+    private val DEFAULT_BASE_URL = com.bjjewelllers.goldrate.BuildConfig.BASE_URL
 
     private var currentBaseUrl: String = DEFAULT_BASE_URL
     private var appContext: Context? = null
@@ -25,11 +25,19 @@ object NetworkClient {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val savedUrl = prefs.getString(KEY_SERVER_BASE_URL, null)
         if (!savedUrl.isNullOrBlank()) {
-            val clean = if (savedUrl.endsWith("/")) savedUrl else "$savedUrl/"
-            currentBaseUrl = clean
-            retrofitInstance = buildRetrofit(currentBaseUrl)
-            apiService = retrofitInstance.create(BjMarketApiService::class.java)
+            if (!com.bjjewelllers.goldrate.BuildConfig.DEBUG && (savedUrl.contains("localhost") || savedUrl.contains("192.168.") || savedUrl.contains("10.0.2.2") || savedUrl.startsWith("http://"))) {
+                // In production release builds, ignore legacy local debug URLs and point to Render HTTPS production backend
+                prefs.edit().remove(KEY_SERVER_BASE_URL).apply()
+                currentBaseUrl = DEFAULT_BASE_URL
+            } else {
+                val clean = if (savedUrl.endsWith("/")) savedUrl else "$savedUrl/"
+                currentBaseUrl = clean
+            }
+        } else {
+            currentBaseUrl = DEFAULT_BASE_URL
         }
+        retrofitInstance = buildRetrofit(currentBaseUrl)
+        apiService = retrofitInstance.create(BjMarketApiService::class.java)
     }
 
     private val authInterceptor = Interceptor { chain ->

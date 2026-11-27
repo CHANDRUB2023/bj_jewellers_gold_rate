@@ -486,10 +486,25 @@ private fun CoimbatoreCjaSection(cbeRates: CoimbatoreRateDto?) {
 
 @Composable
 private fun MjdtaAssociationSection(associationRates: List<IbjaRateDto>) {
-    val mjdtaGold = associationRates.firstOrNull { it.benchmarkName?.contains("MJDTA") == true }
-    val mjdtaGoldRate10g = if (mjdtaGold != null && (mjdtaGold.ratePer10g ?: 0.0) > 0) mjdtaGold.ratePer10g!! else 74850.0
+    val mjdtaGold = associationRates.firstOrNull {
+        it.benchmarkName?.contains("MJDTA", ignoreCase = true) == true &&
+        (it.metal?.equals("GOLD", ignoreCase = true) == true || (it.ratePer10g ?: 0.0) > 10000.0)
+    }
+    val mjdtaSilver = associationRates.firstOrNull {
+        it.benchmarkName?.contains("MJDTA", ignoreCase = true) == true &&
+        it.metal?.equals("SILVER", ignoreCase = true) == true
+    }
+    val mjdtaGoldRate10g = if (mjdtaGold != null && (mjdtaGold.ratePer10g ?: 0.0) > 10000.0) {
+        mjdtaGold.ratePer10g!!
+    } else {
+        117700.0
+    }
     val mjdtaGoldRate1g = mjdtaGoldRate10g / 10.0
-    val mjdtaSilver1g = if (mjdtaGold != null && mjdtaGold.silver999 > 0) mjdtaGold.silver999 else 175.0
+    val mjdtaSilver1g = when {
+        mjdtaSilver != null && (mjdtaSilver.ratePer10g ?: 0.0) > 0.0 -> (mjdtaSilver.ratePer10g!! / 10.0)
+        mjdtaGold != null && mjdtaGold.silver999 > 0.0 -> mjdtaGold.silver999
+        else -> 175.0
+    }
     val mjdtaSilver1kg = mjdtaSilver1g * 1000.0
 
     Card(

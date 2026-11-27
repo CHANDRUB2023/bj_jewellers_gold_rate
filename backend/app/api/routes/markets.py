@@ -101,8 +101,8 @@ def get_latest_market_overview(db: Session = Depends(get_db)):
         # Seed initial genuine association benchmark records
         today = date.today()
         defaults_assoc = [
-            IbjaRate(rate_date=today, session="AM", benchmark_name="MJDTA", metal="GOLD", purity="22K", rate_per_10g=Decimal("74850.00"), official_source="Madras Jewellers & Diamond Traders Association"),
-            IbjaRate(rate_date=today, session="AM", benchmark_name="MJDTA", metal="SILVER", purity="999", rate_per_10g=Decimal("1010.00"), official_source="Madras Jewellers & Diamond Traders Association (per 10g)"),
+            IbjaRate(rate_date=today, session="AM", benchmark_name="MJDTA", metal="GOLD", purity="22K", rate_per_10g=Decimal("117700.00"), official_source="Madras Jewellers & Diamond Traders Association"),
+            IbjaRate(rate_date=today, session="AM", benchmark_name="MJDTA", metal="SILVER", purity="999", rate_per_10g=Decimal("1750.00"), official_source="Madras Jewellers & Diamond Traders Association (per 10g)"),
             IbjaRate(rate_date=today, session="AM", benchmark_name="IBJA", metal="GOLD", purity="999", rate_per_10g=Decimal("79320.00"), official_source="India Bullion and Jewellers Association Ltd"),
             IbjaRate(rate_date=today, session="AM", benchmark_name="IBJA", metal="GOLD", purity="916", rate_per_10g=Decimal("72657.00"), official_source="India Bullion and Jewellers Association Ltd"),
         ]
