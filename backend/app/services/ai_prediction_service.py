@@ -17,8 +17,8 @@ except ImportError:
     HAS_SKLEARN = False
 
 AI_DISCLAIMER = (
-    "AI-generated market forecasts are indicative estimates based on historical data and market conditions. "
-    "Actual gold prices may vary. Forecasts should not be treated as guaranteed purchase or investment advice."
+    "AI-generated predictions are estimates, not guarantees. Actual gold prices may vary depending on "
+    "market conditions. Verify current market rates before making purchase or selling decisions."
 )
 
 HORIZON_DELTAS = {
@@ -233,9 +233,9 @@ class AiPredictionService:
 
     def get_latest_outlook(self, db: Session, instrument: str = "GOLD_24K_INR") -> Dict[str, Any]:
         """
-        Retrieves or generates latest AI market predictions for 1H, 24H, 7D horizons.
+        Retrieves or generates latest AI market predictions for 24H and 7D horizons.
         """
-        horizons = ["1H", "24H", "7D"]
+        horizons = ["24H", "7D"]
         predictions_map: Dict[str, Any] = {}
 
         for h in horizons:

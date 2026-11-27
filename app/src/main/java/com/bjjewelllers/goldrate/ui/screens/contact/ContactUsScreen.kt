@@ -73,7 +73,7 @@ object BusinessDetails {
     const val PHONE_2 = "+91 8825425541"
     const val PHONE_2_CLEAN = "918825425541"
     const val EMAIL = "chandrubpersonal@gmail.com"
-    const val ADDRESS = "Sukrawarpet, Gandhi Park, Coimbatore, Tamil Nadu, India"
+    const val ADDRESS = "No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park, Coimbatore, Tamil Nadu, India"
     const val WHATSAPP_NUMBER = "918825425541"
     const val DEFAULT_WHATSAPP_MESSAGE = "Hello BJ JEWELLERS, I would like to enquire about gold rates and jewellery manufacturing."
 }

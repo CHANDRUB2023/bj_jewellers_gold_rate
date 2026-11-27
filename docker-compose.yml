@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: bj_jewellers_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bj_jewellers}
+      POSTGRES_USER: ${POSTGRES_USER:-bj_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMeSecurely2026!}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/setup_db.sql:/docker-entrypoint-initdb.d/setup_db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bj_app} -d ${POSTGRES_DB:-bj_jewellers}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bj_internal_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: bj_jewellers_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-bj_app}:${POSTGRES_PASSWORD:-ChangeMeSecurely2026!}@db:5432/${POSTGRES_DB:-bj_jewellers}
+      APP_ENV: production
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    networks:
+      - bj_internal_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: bj_jewellers_proxy
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - certbot_data:/var/www/certbot:ro
+    networks:
+      - bj_internal_network
+
+networks:
+  bj_internal_network:
+    driver: bridge
+
+volumes:
+  pgdata:
+  certbot_data:

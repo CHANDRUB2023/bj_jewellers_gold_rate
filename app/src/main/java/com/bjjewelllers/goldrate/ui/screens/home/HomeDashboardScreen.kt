@@ -29,10 +29,12 @@ import androidx.compose.material.icons.filled.AutoGraph
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material.icons.filled.TrendingFlat
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
@@ -953,190 +955,256 @@ private fun AiMarketOutlookSummaryCard(
 ) {
     SectionTitle(
         title = "AI MARKET OUTLOOK",
-        subtitle = "Walk-Forward Calibrated Machine Learning Price Trajectory",
+        subtitle = "Indicative Market Direction & Range Forecast",
     )
 
     val pred24h = aiOutlook?.latestPredictions?.get("24H") ?: aiOutlook?.primaryPrediction
-    val direction = pred24h?.predictedDirection ?: "BEARISH"
-    val probUp = pred24h?.probIncrease ?: 0.27
-    val probDown = pred24h?.probDecrease ?: (1.0 - probUp)
-    val expLow = if ((pred24h?.estimatedLow ?: 0.0) > 0) pred24h!!.estimatedLow else 11520.0
-    val expHigh = if ((pred24h?.estimatedHigh ?: 0.0) > 0) pred24h!!.estimatedHigh else 11680.0
 
-    val dirColor = when (direction.uppercase(Locale.getDefault())) {
-        "BULLISH" -> BullionGreen
-        "BEARISH" -> MarketRed
+    if (pred24h == null || pred24h.currentPrice <= 0.0) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+            border = BorderStroke(1.dp, CardBorderStroke),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "Market Outlook Unavailable",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextSecondarySlate,
+                )
+                Text(
+                    text = "Insufficient verified historical market data to project current trajectory.",
+                    fontSize = 10.sp,
+                    color = TextSecondarySlate,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+        return
+    }
+
+    val direction = when (pred24h.predictedDirection.uppercase(Locale.getDefault())) {
+        "BULLISH" -> "Bullish"
+        "BEARISH" -> "Bearish"
+        else -> "Neutral"
+    }
+
+    val dirColor = when (direction) {
+        "Bullish" -> BullionGreen
+        "Bearish" -> MarketRed
         else -> MetallicGold
     }
 
-    val dirIcon = when (direction.uppercase(Locale.getDefault())) {
-        "BULLISH" -> Icons.Default.TrendingUp
-        "BEARISH" -> Icons.Default.TrendingDown
+    val dirIcon = when (direction) {
+        "Bullish" -> Icons.Default.TrendingUp
+        "Bearish" -> Icons.Default.TrendingDown
         else -> Icons.Default.TrendingFlat
     }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onViewDetails() },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
-        border = BorderStroke(1.2.dp, MetallicGold.copy(alpha = 0.4f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-    ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            // Header with Horizon & Model Badge
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(SoftGoldBg),
-                        contentAlignment = Alignment.Center,
+    val expLow = if (pred24h.estimatedLow > 0) pred24h.estimatedLow else (pred24h.currentPrice * 0.995)
+    val expHigh = if (pred24h.estimatedHigh > 0) pred24h.estimatedHigh else (pred24h.currentPrice * 1.008)
+    val verifiedPrice = if (pred24h.currentPrice > 0) pred24h.currentPrice else 11540.0
+    val targetHorizon = if (pred24h.horizon == "7D") "Next 7 Days" else "Next 24 Hours"
+    val lastUpdate = if (pred24h.predictionTime.isNotBlank()) {
+        try {
+            pred24h.predictionTime.substringBefore("T").replace("-", ".") + " " + pred24h.predictionTime.substringAfter("T").take(5)
+        } catch (_: Exception) {
+            "Today"
+        }
+    } else {
+        "Current Session"
+    }
+    val marketLabel = "Domestic Gold 24K (Coimbatore / Indian Spot)"
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onViewDetails() },
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+            border = BorderStroke(1.2.dp, MetallicGold.copy(alpha = 0.4f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                // Header with Horizon & Market Info
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(26.dp)
+                                .clip(CircleShape)
+                                .background(SoftGoldBg),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Psychology,
+                                contentDescription = null,
+                                tint = PrimaryContainerNavy,
+                                modifier = Modifier.size(15.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column {
+                            Text(
+                                text = targetHorizon.uppercase(Locale.getDefault()),
+                                fontSize = 11.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = PrimaryContainerNavy,
+                                letterSpacing = 0.5.sp,
+                            )
+                            Text(
+                                text = marketLabel,
+                                fontSize = 9.5.sp,
+                                color = TextSecondarySlate,
+                            )
+                        }
+                    }
+
+                    Surface(
+                        color = SoftGoldBg,
+                        shape = RoundedCornerShape(4.dp),
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Psychology,
-                            contentDescription = null,
-                            tint = PrimaryContainerNavy,
-                            modifier = Modifier.size(15.dp),
+                        Text(
+                            text = "UPDATED: $lastUpdate",
+                            fontSize = 8.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = PrimaryContainerNavy,
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "GOLD 24H PREDICTION",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryContainerNavy,
-                        letterSpacing = 0.5.sp,
-                    )
                 }
 
-                Surface(
-                    color = SoftGoldBg,
-                    shape = RoundedCornerShape(4.dp),
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Direction and Current Rate Card
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(PrimaryContainerNavy, RoundedCornerShape(8.dp))
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(dirColor.copy(alpha = 0.2f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = dirIcon,
+                                contentDescription = null,
+                                tint = dirColor,
+                                modifier = Modifier.size(22.dp),
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column {
+                            Text(
+                                text = direction,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = dirColor,
+                            )
+                            Text(
+                                text = "Current: ₹ ${String.format(Locale.getDefault(), "%,.1f", verifiedPrice)}/g",
+                                fontSize = 10.sp,
+                                color = Color.White.copy(alpha = 0.8f),
+                            )
+                        }
+                    }
+
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "EXPECTED RANGE",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White.copy(alpha = 0.65f),
+                        )
+                        Text(
+                            text = "₹ ${String.format(Locale.getDefault(), "%,.0f", expLow)} - ₹ ${String.format(Locale.getDefault(), "%,.0f", expHigh)}",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SecondaryContainerGold,
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Navigation Affordance to Charts
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(SurfaceContainerLow, RoundedCornerShape(6.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "WALK-FORWARD ML",
-                        fontSize = 8.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = PrimaryContainerNavy,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Main Direction Card
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(PrimaryContainerNavy, RoundedCornerShape(8.dp))
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(CircleShape)
-                            .background(dirColor.copy(alpha = 0.2f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = dirIcon,
-                            contentDescription = null,
-                            tint = dirColor,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text(
-                            text = direction,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = dirColor,
-                        )
-                        Text(
-                            text = if (direction == "BULLISH") "${String.format(Locale.getDefault(), "%.1f", probUp * 100)}% Upward Confidence"
-                                   else "${String.format(Locale.getDefault(), "%.1f", probDown * 100)}% Downward Confidence",
-                            fontSize = 10.sp,
-                            color = Color.White.copy(alpha = 0.75f),
-                        )
-                    }
-                }
-
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = "ESTIMATED 24H RANGE",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.White.copy(alpha = 0.65f),
-                    )
-                    Text(
-                        text = "₹ ${String.format(Locale.getDefault(), "%,.0f", expLow)} - ${String.format(Locale.getDefault(), "%,.0f", expHigh)}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = SecondaryContainerGold,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Primary Contributing Signal / Explainable AI
-            val primaryFactor = pred24h?.contributingFactors?.firstOrNull()
-                ?: "RSI Momentum + USD/INR Forex Dynamics"
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(SurfaceContainerLow, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                    Icon(
-                        imageVector = Icons.Default.AutoGraph,
-                        contentDescription = null,
-                        tint = MetallicGold,
-                        modifier = Modifier.size(13.dp),
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Key Driver: $primaryFactor",
+                        text = "Predicted Market: $marketLabel",
                         fontSize = 10.sp,
                         color = TextOnSurface,
                         fontWeight = FontWeight.Medium,
                     )
-                }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clickable { onViewDetails() },
-                ) {
-                    Text(
-                        text = "View Analysis",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MetallicGold,
-                    )
-                    Spacer(modifier = Modifier.width(2.dp))
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = MetallicGold,
-                        modifier = Modifier.size(12.dp),
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable { onViewDetails() },
+                    ) {
+                        Text(
+                            text = "View Charts",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MetallicGold,
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = MetallicGold,
+                            modifier = Modifier.size(12.dp),
+                        )
+                    }
                 }
             }
+        }
+
+        // Mandatory AI Warning Message
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = "Warning",
+                tint = Color(0xFFF59E0B),
+                modifier = Modifier
+                    .size(14.dp)
+                    .padding(top = 1.dp),
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = "AI-generated predictions are estimates, not guarantees. Actual gold prices may vary depending on market conditions. Verify current market rates before making purchase or selling decisions.",
+                fontSize = 10.sp,
+                color = Color(0xFFD97706),
+                lineHeight = 14.sp,
+            )
         }
     }
 }

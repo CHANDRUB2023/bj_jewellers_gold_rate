@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 from app.db.session import get_db
-from app.db.models import AiPrediction, AiModelMetric, BusinessProfile, MarketPrice, CoimbatoreRate, LocalRate
+from app.db.models import BusinessProfile, MarketPrice, CoimbatoreRate, LocalRate
 from app.services.ai_prediction_service import AiPredictionService
 
 router = APIRouter(prefix="/api/v1", tags=["AI Outlook & Business Profile"])
@@ -15,49 +15,11 @@ def get_ai_market_outlook(
     db: Session = Depends(get_db),
 ) -> Dict[str, Any]:
     """
-    Returns AI Market Outlook for 1H, 24H, 7D horizons including probabilities,
-    price ranges, Explainable AI factors, model performance, and regulatory disclaimer.
+    Returns Simple AI Market Outlook for Next 24H and Next 7D horizons
+    including current verified rate, predicted direction, expected range,
+    prediction timestamp, and mandatory regulatory disclaimer.
     """
     return ai_service.get_latest_outlook(db, instrument=instrument)
-
-@router.get("/ai/history")
-def get_ai_prediction_history(
-    limit: int = Query(20, ge=1, le=100),
-    db: Session = Depends(get_db),
-) -> List[Dict[str, Any]]:
-    """
-    Returns historical AI predictions with their target time and verification status.
-    """
-    preds = db.query(AiPrediction).order_by(desc(AiPrediction.prediction_time)).limit(limit).all()
-    results = []
-    for p in preds:
-        results.append({
-            "id": p.id,
-            "instrument": p.instrument,
-            "horizon": p.horizon,
-            "current_price": float(p.current_price),
-            "predicted_direction": p.predicted_direction,
-            "prob_increase": float(p.prob_increase),
-            "prob_decrease": float(p.prob_decrease),
-            "prob_stable": float(p.prob_stable),
-            "estimated_low": float(p.estimated_low),
-            "estimated_high": float(p.estimated_high),
-            "prediction_time": p.prediction_time.isoformat(),
-            "target_time": p.target_time.isoformat(),
-            "actual_future_price": float(p.actual_future_price) if p.actual_future_price else None,
-            "actual_direction": p.actual_direction,
-            "prediction_result": p.prediction_result,
-            "model_version": p.model_version,
-        })
-    return results
-
-@router.post("/ai/evaluate")
-def evaluate_predictions(db: Session = Depends(get_db)) -> Dict[str, str]:
-    """
-    Triggers model performance evaluation against observed future prices.
-    """
-    ai_service.evaluate_matured_predictions(db)
-    return {"status": "Evaluated matured predictions successfully."}
 
 @router.get("/business/profile")
 def get_business_profile(db: Session = Depends(get_db)) -> Dict[str, Any]:
@@ -115,7 +77,6 @@ def get_rates_history(
 
     quotes = query.order_by(desc(MarketPrice.source_timestamp)).limit(limit).all()
 
-    # If quotes are sparse, also include Coimbatore CJA history records
     results = []
     for q in quotes:
         results.append({
@@ -126,9 +87,9 @@ def get_rates_history(
             "price": float(q.price),
             "currency": q.currency,
             "unit": q.unit,
-            "change_amount": float(q.change_value) if q.change_value else 0.0,
-            "change_percent": float(q.change_percent) if q.change_percent else 0.0,
-            "source_timestamp": q.source_timestamp.isoformat(),
-            "is_indicative": q.is_indicative,
+            "change_amount": float(getattr(q, "change_value", 0.0) or 0.0),
+            "change_percent": float(getattr(q, "change_percent", 0.0) or 0.0),
+            "source_timestamp": q.source_timestamp.isoformat() if q.source_timestamp else "",
+            "is_indicative": getattr(q, "is_indicative", False) or False,
         })
     return results
