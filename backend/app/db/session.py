@@ -18,6 +18,12 @@ def get_engine():
     global _db_info
     db_url = settings.DATABASE_URL
 
+    # Normalize cloud provider DATABASE_URL (Render, Neon, Supabase) to psycopg v3 driver
+    if db_url.startswith("postgres://"):
+        db_url = db_url.replace("postgres://", "postgresql+psycopg://", 1)
+    elif db_url.startswith("postgresql://") and not db_url.startswith("postgresql+psycopg://"):
+        db_url = db_url.replace("postgresql://", "postgresql+psycopg://", 1)
+
     if "postgresql" in db_url:
         try:
             eng = create_engine(

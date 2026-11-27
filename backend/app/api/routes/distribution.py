@@ -32,6 +32,7 @@ async def authorize_download_legacy(
     }
 
 @router.get("/download/apk")
+@router.head("/download/apk")
 async def download_apk(
     version: Optional[int] = Query(None, description="Optional version code to download"),
     request: Request = None,
