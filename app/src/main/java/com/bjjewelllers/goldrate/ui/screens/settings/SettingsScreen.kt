@@ -49,7 +49,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.bjjewelllers.goldrate.BuildConfig
 import com.bjjewelllers.goldrate.data.local.DeviceAuthManager
 import com.bjjewelllers.goldrate.data.remote.NetworkClient
 import com.bjjewelllers.goldrate.data.remote.UpdateManifestDto
@@ -309,33 +308,52 @@ fun SettingsScreen() {
             }
         }
 
-        // Developer / Debug Backend Server Connection
-        if (BuildConfig.DEBUG) {
-            SectionHeader(
-                title = "Backend Server Connection (Debug)",
-                subtitle = "Local FastAPI & PostgreSQL server link",
-            )
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
-                border = BorderStroke(1.dp, CardBorderStroke),
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = "API Base URL (Emulator: 10.0.2.2:8000 | Wi-Fi: PC LAN IP)",
-                        fontSize = 11.sp,
-                        color = TextSecondarySlate,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
-                        value = backendUrlInput,
-                        onValueChange = { backendUrlInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
-                        singleLine = true,
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
+        // Backend Server Connection & Network Configuration
+        SectionHeader(
+            title = "Backend Server Connection",
+            subtitle = "Active FastAPI & PostgreSQL market data feed link",
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+            border = BorderStroke(1.dp, CardBorderStroke),
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(
+                    text = "API Base URL (USB: localhost:8000 | Wi-Fi: 172.18.6.62:8000 | Cloud: HTTPS)",
+                    fontSize = 11.sp,
+                    color = TextSecondarySlate,
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = backendUrlInput,
+                    onValueChange = { backendUrlInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    singleLine = true,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = { backendUrlInput = "http://localhost:8000/" },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(6.dp),
+                    ) {
+                        Text(text = "USB Tunnel", fontSize = 10.sp)
+                    }
+                    OutlinedButton(
+                        onClick = { backendUrlInput = "http://172.18.6.62:8000/" },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(6.dp),
+                    ) {
+                        Text(text = "Wi-Fi Hotspot", fontSize = 10.sp)
+                    }
+                }
+                Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = {
                             NetworkClient.setCustomBaseUrl(backendUrlInput)
@@ -371,7 +389,6 @@ fun SettingsScreen() {
                 }
             }
         }
-    }
 
     // Update Dialog
     if (showUpdateDialog && updateManifest != null) {

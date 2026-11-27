@@ -11,12 +11,25 @@ import java.util.concurrent.TimeUnit
 
 object NetworkClient {
 
-    private var currentBaseUrl: String = "http://localhost:8000/"
+    private const val PREFS_NAME = "bj_network_settings"
+    private const val KEY_SERVER_BASE_URL = "server_base_url"
+    private const val DEFAULT_BASE_URL = "http://localhost:8000/"
+
+    private var currentBaseUrl: String = DEFAULT_BASE_URL
     private var appContext: Context? = null
 
     fun init(context: Context) {
         appContext = context.applicationContext
         DeviceAuthManager.init(context)
+
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val savedUrl = prefs.getString(KEY_SERVER_BASE_URL, null)
+        if (!savedUrl.isNullOrBlank()) {
+            val clean = if (savedUrl.endsWith("/")) savedUrl else "$savedUrl/"
+            currentBaseUrl = clean
+            retrofitInstance = buildRetrofit(currentBaseUrl)
+            apiService = retrofitInstance.create(BjMarketApiService::class.java)
+        }
     }
 
     private val authInterceptor = Interceptor { chain ->
@@ -74,9 +87,15 @@ object NetworkClient {
     }
 
     fun setCustomBaseUrl(newUrl: String) {
-        currentBaseUrl = newUrl
+        val cleanUrl = if (newUrl.endsWith("/")) newUrl else "$newUrl/"
+        currentBaseUrl = cleanUrl
         retrofitInstance = buildRetrofit(currentBaseUrl)
         apiService = retrofitInstance.create(BjMarketApiService::class.java)
+
+        appContext?.let { ctx ->
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit().putString(KEY_SERVER_BASE_URL, cleanUrl).apply()
+        }
     }
 
     fun getBaseUrl(): String = currentBaseUrl
