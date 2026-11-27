@@ -373,8 +373,7 @@ def _owner_layout(title: str, active_tab: str, content: str) -> str:
       <li><a href="/owner/dashboard" class="{'active' if active_tab == 'dashboard' else ''}">📊 Dashboard</a></li>
       <li><a href="/owner/devices" class="{'active' if active_tab == 'devices' else ''}">📱 Devices</a></li>
       <li><a href="/owner/activation-codes" class="{'active' if active_tab == 'codes' else ''}">🔑 Activation Codes</a></li>
-      <li><a href="/owner/invitations" class="{'active' if active_tab == 'invitations' else ''}">🔗 Download Invitations</a></li>
-      <li><a href="/owner/releases" class="{'active' if active_tab == 'releases' else ''}">📦 APK Releases</a></li>
+      <li><a href="/owner/releases" class="{'active' if active_tab == 'releases' else ''}">📦 APK Releases & Downloads</a></li>
       <li><a href="/owner/security-logs" class="{'active' if active_tab == 'logs' else ''}">🛡️ Security Audit Logs</a></li>
     </ul>
 
@@ -483,8 +482,7 @@ async def owner_dashboard(request: Request, db: Session = Depends(get_db)):
     total_devices = db.query(AuthorizedDevice).count()
     active_devices = db.query(AuthorizedDevice).filter(AuthorizedDevice.status == "ACTIVE").count()
     revoked_devices = db.query(AuthorizedDevice).filter(AuthorizedDevice.status == "REVOKED").count()
-    total_invitations = db.query(DownloadInvitation).count()
-    active_invitations = db.query(DownloadInvitation).filter(DownloadInvitation.is_revoked == False).count()
+    total_downloads = db.query(SecurityAuditLog).filter(SecurityAuditLog.event_type == "PUBLIC_APK_DOWNLOAD").count()
     quotes_count = db.query(MarketPrice).count()
     latest_release = db.query(AppRelease).order_by(desc(AppRelease.version_code)).first()
     rel_ver = f"{latest_release.version_name} (Build {latest_release.version_code})" if latest_release else "1.0.1 (Build 2)"
@@ -500,6 +498,9 @@ async def owner_dashboard(request: Request, db: Session = Depends(get_db)):
             <td>{d.last_seen_at.strftime('%Y-%m-%d %H:%M') if d.last_seen_at else '-'}</td>
         </tr>"""
 
+    direct_apk_url = f"{request.base_url}download/apk"
+    whatsapp_share_url = f"https://wa.me/?text=Download%20official%20BJ%20JEWELLERS%20Android%20Application%3A%20{direct_apk_url}"
+
     content = f"""
     <div class="stats-row">
       <div class="stat-card">
@@ -511,8 +512,8 @@ async def owner_dashboard(request: Request, db: Session = Depends(get_db)):
         <div class="value">{total_devices}</div>
       </div>
       <div class="stat-card">
-        <div class="label">Download Invitations</div>
-        <div class="value">{active_invitations} / {total_invitations}</div>
+        <div class="label">Total APK Downloads</div>
+        <div class="value">{total_downloads}</div>
       </div>
       <div class="stat-card">
         <div class="label">Published Release</div>
@@ -538,17 +539,17 @@ async def owner_dashboard(request: Request, db: Session = Depends(get_db)):
         </form>
       </div>
 
-      <!-- Quick Download Invitation -->
+      <!-- Direct Public APK Link Share -->
       <div class="card">
-        <div class="card-title">📥 Issue Download Invitation</div>
-        <p style="font-size:13px; color:#94A3B8; margin:8px 0 16px;">Generate an authorized private APK download link to share via WhatsApp.</p>
-        <form method="POST" action="/owner/invitations/generate">
-          <div class="form-group">
-            <label>Recipient Name</label>
-            <input type="text" name="recipient" placeholder="e.g. Coimbatore Branch Manager" required>
-          </div>
-          <button type="submit" class="btn-gold" style="width:100%; justify-content:center;">Generate Invitation Link</button>
-        </form>
+        <div class="card-title">📦 Direct Public APK Download Link</div>
+        <p style="font-size:13px; color:#94A3B8; margin:8px 0 16px;">Direct public download URL for the latest production release ({rel_ver}).</p>
+        <div style="background:#070D19; border:1px solid #1C2E46; padding:12px; border-radius:8px; font-family:monospace; font-size:13px; color:#FFD078; word-break:break-all; margin-bottom:14px;">
+          {direct_apk_url}
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-sm" style="flex:1; padding:10px;" onclick="navigator.clipboard.writeText('{direct_apk_url}'); alert('Copied APK download link!');">Copy APK Link</button>
+          <a href="{whatsapp_share_url}" target="_blank" class="btn-sm" style="flex:1; padding:10px; color:#22C55E; text-align:center; text-decoration:none; display:inline-block;">Share WhatsApp</a>
+        </div>
       </div>
     </div>
 

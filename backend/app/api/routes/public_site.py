@@ -1,30 +1,21 @@
 import os
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 
 from app.db.session import get_db
-from app.db.models import AppRelease, DownloadInvitation
+from app.db.models import AppRelease
 
 router = APIRouter(tags=["Public Website"])
 
-def get_public_html(request: Request, token: str, latest_release: AppRelease) -> str:
+def get_public_html(request: Request, latest_release: AppRelease) -> str:
     ver_name = latest_release.version_name if latest_release else "1.0.1"
     ver_code = latest_release.version_code if latest_release else 2
     size_mb = f"{latest_release.apk_size_bytes / (1024*1024):.2f} MB" if latest_release else "1.48 MB"
-    rel_sha = latest_release.apk_sha256 if latest_release else "Pending Verification"
     rel_date = latest_release.release_date.strftime("%d %b %Y") if latest_release and latest_release.release_date else "27 Nov 2026"
-
-    # Download URL logic
-    has_token = bool(token and token.strip())
-    download_apk_url = f"/download/apk?token={token.strip()}" if has_token else "javascript:openDownloadModal();"
-
-    token_banner = f"""<div style="background:rgba(34,197,94,0.12); border:1px solid #22C55E; color:#22C55E; padding:12px 20px; border-radius:10px; margin-bottom:24px; font-weight:600; font-size:14px; display:flex; align-items:center; gap:10px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-        Authorized Invitation Verified ({token.strip()[:10]}...). Your production APK download is ready.
-    </div>""" if has_token else ""
+    download_apk_url = "/download/apk"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -32,7 +23,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BJ JEWELLERS — Live Bullion & Jewellery Rates | Official Android App</title>
-  <meta name="description" content="Official Android application of BJ JEWELLERS (BALAMURUGAN JEWEL MANUFACTURERS), Coimbatore. Real-time CJA Coimbatore gold rates, Chennai MJDTA rates, MCX bullion, historical price charts and offline jewellery tools.">
+  <meta name="description" content="Official Android application of BJ JEWELLERS (BALAMURUGAN JEWEL MANUFACTURERS), Coimbatore. Real-time CJA Coimbatore gold rates, Chennai MJDTA rates, MCX bullion, historical price charts, AI market outlook, and offline jewellery tools.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -66,17 +57,17 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
 
     /* Global Utilities */
     .container {{
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 0 24px;
     }}
 
     /* Header Navigation */
     header {{
-      background: rgba(11, 23, 40, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+      background: rgba(11, 23, 40, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.22);
       position: sticky;
       top: 0;
       z-index: 100;
@@ -102,6 +93,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       align-items: center;
       justify-content: center;
       box-shadow: 0 0 15px rgba(255, 208, 120, 0.35);
+      flex-shrink: 0;
     }}
     .diamond-inner {{
       width: 42px;
@@ -297,43 +289,43 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       position: absolute;
       width: 480px;
       height: 480px;
-      background: radial-gradient(circle, rgba(255, 208, 120, 0.15) 0%, rgba(201, 164, 92, 0.05) 45%, transparent 70%);
+      background: radial-gradient(circle, rgba(255, 208, 120, 0.16) 0%, rgba(201, 164, 92, 0.05) 50%, transparent 70%);
       border-radius: 50%;
       pointer-events: none;
-      filter: blur(25px);
+      filter: blur(30px);
     }}
     .phones-duo {{
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 20px;
     }}
     .phone-frame {{
-      width: 230px;
-      height: 460px;
+      width: 240px;
+      aspect-ratio: 1084 / 2412;
       background: #070D19;
       border-radius: 36px;
       border: 7px solid #1E2D45;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(201, 164, 92, 0.2);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(201, 164, 92, 0.22);
       overflow: hidden;
       position: relative;
       display: flex;
       flex-direction: column;
     }}
     .phone-frame.tilted-left {{
-      transform: rotate(-3deg) translateY(-10px);
+      transform: rotate(-3deg) translateY(-8px);
       z-index: 2;
     }}
     .phone-frame.tilted-right {{
-      transform: rotate(3deg) translateY(10px);
+      transform: rotate(3deg) translateY(8px);
       z-index: 1;
     }}
     .phone-notch {{
-      width: 70px;
-      height: 14px;
+      width: 64px;
+      height: 12px;
       background: #1E2D45;
-      border-radius: 0 0 10px 10px;
+      border-radius: 0 0 8px 8px;
       position: absolute;
       top: 0;
       left: 50%;
@@ -343,9 +335,10 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
     .phone-screen {{
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: top;
+      object-fit: contain;
+      object-position: center;
       background: #0B1728;
+      display: block;
     }}
 
     /* Section Styling */
@@ -389,7 +382,12 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       border-radius: 14px;
       padding: 28px 24px;
       text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
       transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      min-height: 200px;
     }}
     .feature-card:hover {{
       transform: translateY(-4px);
@@ -399,7 +397,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
     .feature-icon-box {{
       width: 52px;
       height: 52px;
-      margin: 0 auto 18px;
+      margin-bottom: 16px;
       background: rgba(255, 208, 120, 0.1);
       border: 1px solid rgba(255, 208, 120, 0.25);
       border-radius: 12px;
@@ -407,6 +405,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       align-items: center;
       justify-content: center;
       color: var(--gold-primary);
+      flex-shrink: 0;
     }}
     .feature-card h3 {{
       font-size: 18px;
@@ -495,22 +494,22 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       font-weight: 600;
     }}
 
-    /* Screenshots Carousel / Showcase */
-    .screenshots-row {{
+    /* 6 Screenshots Showcase */
+    .screenshots-grid {{
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-      margin-top: 24px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 32px;
     }}
     .screenshot-card {{
       background: var(--bg-card);
       border: 1px solid var(--border-card);
       border-radius: 20px;
-      padding: 16px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: transform 0.2s;
+      transition: transform 0.2s, border-color 0.2s;
     }}
     .screenshot-card:hover {{
       transform: translateY(-6px);
@@ -518,24 +517,35 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
     }}
     .mockup-item {{
       width: 100%;
-      height: 440px;
+      max-width: 280px;
+      aspect-ratio: 1084 / 2412;
       background: #070D19;
-      border-radius: 24px;
-      border: 5px solid #1E2D45;
+      border-radius: 26px;
+      border: 6px solid #1E2D45;
       overflow: hidden;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }}
     .mockup-item img {{
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      object-position: top;
+      object-fit: contain;
+      object-position: center;
+      display: block;
     }}
     .screenshot-label {{
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 700;
       color: var(--gold-primary);
+      text-align: center;
+      margin-bottom: 4px;
+    }}
+    .screenshot-sub {{
+      font-size: 12px;
+      color: var(--text-secondary);
       text-align: center;
     }}
 
@@ -708,39 +718,8 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       color: var(--gold-primary);
     }}
 
-    /* Modal for Invitation Token */
-    .modal-overlay {{
-      display: none;
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(6px);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-    }}
-    .modal-card {{
-      background: var(--bg-card);
-      border: 1.5px solid var(--gold-secondary);
-      border-radius: 16px;
-      padding: 32px;
-      max-width: 480px;
-      width: 90%;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
-      position: relative;
-    }}
-    .modal-close {{
-      position: absolute;
-      top: 16px; right: 16px;
-      background: none; border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 20px;
-    }}
-    .modal-close:hover {{ color: #FFF; }}
-
     /* Responsive */
-    @media (max-width: 992px) {{
+    @media (max-width: 1024px) {{
       .hero-grid {{ grid-template-columns: 1fr; text-align: center; }}
       .hero-description {{ margin-left: auto; margin-right: auto; }}
       .hero-cta-group {{ justify-content: center; }}
@@ -748,7 +727,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       .features-grid {{ grid-template-columns: repeat(2, 1fr); }}
       .download-banner {{ grid-template-columns: 1fr; text-align: center; }}
       .banner-meta-grid {{ justify-content: center; }}
-      .screenshots-row {{ grid-template-columns: repeat(2, 1fr); }}
+      .screenshots-grid {{ grid-template-columns: repeat(2, 1fr); }}
       .info-triplet {{ grid-template-columns: 1fr; }}
       .footer-grid {{ grid-template-columns: 1fr 1fr; }}
     }}
@@ -757,7 +736,9 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
       .hero-headline {{ font-size: 38px; }}
       .hero-subheadline {{ font-size: 24px; }}
       .features-grid {{ grid-template-columns: 1fr; }}
-      .screenshots-row {{ grid-template-columns: 1fr; }}
+      .screenshots-grid {{ grid-template-columns: 1fr; }}
+      .phones-duo {{ flex-direction: column; gap: 24px; }}
+      .phone-frame.tilted-left, .phone-frame.tilted-right {{ transform: none; }}
       .footer-grid {{ grid-template-columns: 1fr; }}
       .footer-bottom {{ flex-direction: column; gap: 12px; text-align: center; }}
     }}
@@ -782,13 +763,14 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
         <li><a href="#" class="active">Home</a></li>
         <li><a href="#features">Features</a></li>
         <li><a href="#download">Download</a></li>
+        <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
 
       <div>
-        <a href="#download" class="btn-gold">
+        <a href="{download_apk_url}" class="btn-gold">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.551 0 .9993.4482.9993.9993s-.4483.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993s-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.411 13.8566 8 12 8s-3.5902.411-5.1368.9507L4.8409 5.4477a.416.416 0 00-.5676-.1521.416.416 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.1185-9.4396"/></svg>
           Download App
         </a>
@@ -799,7 +781,6 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
   <!-- Hero Section -->
   <section class="hero-section">
     <div class="container">
-      {token_banner}
       <div class="hero-grid">
         <div class="hero-content">
           <div class="app-badge-pill">
@@ -825,7 +806,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
           <div class="trust-badges">
             <div class="trust-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Private Access (Invitation Only)</span>
+              <span>Direct APK Download (Official Build)</span>
             </div>
             <div class="trust-item">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -838,17 +819,17 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
           </div>
         </div>
 
-        <!-- Phone Mockups Duo -->
+        <!-- Hero Phone Mockups Duo -->
         <div class="mockup-wrapper">
           <div class="glow-ribbon"></div>
           <div class="phones-duo">
             <div class="phone-frame tilted-left">
               <div class="phone-notch"></div>
-              <img src="/static/screenshots/screen_live_rates.png" alt="Live Rates Screen" class="phone-screen" onerror="this.src='/static/screenshots/live_rates.png';">
+              <img src="/static/screenshots/screen_live_rates.png" alt="Live Rates Screen" class="phone-screen">
             </div>
             <div class="phone-frame tilted-right">
               <div class="phone-notch"></div>
-              <img src="/static/screenshots/screen_charts.png" alt="Historical Charts Screen" class="phone-screen" onerror="this.src='/static/screenshots/charts.png';">
+              <img src="/static/screenshots/screen_charts.png" alt="Historical Charts Screen" class="phone-screen">
             </div>
           </div>
         </div>
@@ -901,7 +882,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
           </div>
           <h3>Secure Access</h3>
-          <p>Invitation based, activated & device bound</p>
+          <p>Hardware bound, activated & single-device tied</p>
         </div>
 
         <div class="feature-card">
@@ -909,7 +890,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
           </div>
           <h3>Auto Updates</h3>
-          <p>Stay on the latest verified version</p>
+          <p>Stay on the latest verified release automatically</p>
         </div>
       </div>
     </div>
@@ -961,40 +942,66 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
     </div>
   </section>
 
-  <!-- Application Screenshots Section -->
+  <!-- Complete 6 Application Screenshots Showcase -->
   <section class="section-container" id="screenshots">
     <div class="container">
       <div class="section-header-center">
         <h2 class="section-title">Application Screenshots</h2>
       </div>
 
-      <div class="screenshots-row">
+      <div class="screenshots-grid">
+        <!-- 1. Live Rates -->
         <div class="screenshot-card">
           <div class="mockup-item">
-            <img src="/static/screenshots/screen_live_rates.png" alt="Live Rates Screen">
+            <img src="/static/screenshots/screen_live_rates.png" alt="Live Rates Dashboard">
           </div>
-          <div class="screenshot-label">Live Rates</div>
+          <div class="screenshot-label">Live Rates Dashboard</div>
+          <div class="screenshot-sub">CJA Coimbatore, MJDTA Chennai & IBJA Benchmarks</div>
         </div>
 
+        <!-- 2. Historical Charts -->
         <div class="screenshot-card">
           <div class="mockup-item">
-            <img src="/static/screenshots/screen_charts.png" alt="Gold Charts">
+            <img src="/static/screenshots/screen_charts.png" alt="Historical Gold Charts">
           </div>
-          <div class="screenshot-label">Gold Chart</div>
+          <div class="screenshot-label">Historical Line Charts</div>
+          <div class="screenshot-sub">Interactive 1D, 7D, 1M, 3M, 6M, 1Y Horizons</div>
         </div>
 
+        <!-- 3. AI Market Outlook -->
+        <div class="screenshot-card">
+          <div class="mockup-item">
+            <img src="/static/screenshots/screen_ai_outlook.png" alt="AI Market Outlook">
+          </div>
+          <div class="screenshot-label">AI Market Outlook</div>
+          <div class="screenshot-sub">Next 24H & 7D Trend Analysis & Range Forecast</div>
+        </div>
+
+        <!-- 4. Offline Calculator -->
         <div class="screenshot-card">
           <div class="mockup-item">
             <img src="/static/screenshots/screen_calculator.png" alt="Offline Calculator">
           </div>
-          <div class="screenshot-label">Calculator</div>
+          <div class="screenshot-label">Offline Trade Calculator</div>
+          <div class="screenshot-sub">Standard Mathematics, Weights & Purity Tools</div>
         </div>
 
+        <!-- 5. Enterprise Profile -->
         <div class="screenshot-card">
           <div class="mockup-item">
-            <img src="/static/screenshots/screen_contact.png" alt="AI Market Outlook & Profile">
+            <img src="/static/screenshots/screen_contact.png" alt="Contact & Enterprise Profile">
           </div>
-          <div class="screenshot-label">Enterprise Profile</div>
+          <div class="screenshot-label">Contact & Profile</div>
+          <div class="screenshot-sub">MSME Udyam Credentials & Direct WhatsApp</div>
+        </div>
+
+        <!-- 6. Clean Settings Screen -->
+        <div class="screenshot-card">
+          <div class="mockup-item">
+            <img src="/static/screenshots/screen_settings.png" alt="Clean Settings Screen">
+          </div>
+          <div class="screenshot-label">Clean Settings</div>
+          <div class="screenshot-sub">Automatic Connection & Asymmetric Updates</div>
         </div>
       </div>
     </div>
@@ -1010,10 +1017,10 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
           <h3>Installation Guide</h3>
         </div>
         <ol class="guide-steps">
-          <li>Download the APK using a valid invitation.</li>
-          <li>Allow installation from "Unknown sources".</li>
-          <li>Install and open BJ JEWELLERS.</li>
-          <li>Activate using your unique activation code.</li>
+          <li>Click Download APK to save the official package.</li>
+          <li>Allow installation from "Unknown sources" on Android.</li>
+          <li>Install and launch BJ JEWELLERS.</li>
+          <li>Enter your single-use activation code from the owner.</li>
         </ol>
       </div>
 
@@ -1052,19 +1059,19 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
         <ul class="checklist">
           <li>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Security and stability improvements</span>
+            <span>Direct public APK download enabled</span>
           </li>
           <li>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Enhanced market rate synchronization</span>
+            <span>Live Coimbatore CJA & Chennai MJDTA rates</span>
           </li>
           <li>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Improved chart performance</span>
+            <span>Enhanced chart and AI market outlook performance</span>
           </li>
           <li>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>Bug fixes and performance optimization</span>
+            <span>Clean, minimal settings with zero technical parameters</span>
           </li>
         </ul>
       </div>
@@ -1095,17 +1102,17 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
             <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            As an enterprise trade application, BJ JEWELLERS is distributed privately. Obtain an authorized download invitation from BALAMURUGAN JEWEL MANUFACTURERS administration, tap Download APK, and enable "Install from Unknown Sources" on Android 8.0+.
+            Simply click Download APK from this website to download the official release. When opening the downloaded file on Android 8.0+, enable "Install from Unknown Sources" when prompted by your browser.
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-question" onclick="toggleFaq(this)">
-            <span>Why is the app distributed privately instead of Google Play Store?</span>
+            <span>Why is the app distributed directly as an APK instead of Google Play Store?</span>
             <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            BJ JEWELLERS is an exclusive B2B application designed for registered jewellery manufacturing partners, verified artisans, and trade clients. Private cryptographically signed APK distribution allows direct verification, rapid updates, and strict device-bound security without public advertising or store trackers.
+            BJ JEWELLERS is a specialized B2B enterprise application for jewellery trade partners and verified artisans. Direct distribution allows direct delivery of verified, signed releases, instantaneous market rate updates, and strict hardware-bound security without third-party store tracking.
           </div>
         </div>
 
@@ -1115,7 +1122,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
             <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            To prevent unauthorized access and protect real-time wholesale bullion feeds, each installation is bound to a single physical device using hardware fingerprinting. Single-use activation codes are issued directly by the business owner.
+            While anyone can freely download the APK, real-time wholesale bullion streaming requires verified business access. Single-use activation codes bind each authorized installation to a single device using cryptographic hardware authentication.
           </div>
         </div>
 
@@ -1125,7 +1132,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
             <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            Yes. The built-in jewellery calculator functions completely offline without internet connectivity. You can calculate gold weights, purity conversions, making charges, wastage, and GST at any time.
+            Yes. The built-in jewellery calculator functions completely offline without internet connectivity. You can calculate gold weights, touch conversions, making charges, wastage, and GST at any time.
           </div>
         </div>
 
@@ -1135,7 +1142,7 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
             <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </div>
           <div class="faq-answer">
-            When market trading sessions close on weekends or holidays (e.g. MCX trading hours or evening trade closes), the app displays CACHED status with the exact source publication timestamp. When live trading resumes, it transitions automatically to LIVE.
+            When market trading sessions close on weekends or holidays, the app accurately displays CACHED status with the exact source publication timestamp. When live trading resumes, it transitions automatically to LIVE.
           </div>
         </div>
 
@@ -1225,46 +1232,10 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
     </div>
   </footer>
 
-  <!-- Invitation Modal -->
-  <div class="modal-overlay" id="downloadModal" onclick="closeDownloadModal(event)">
-    <div class="modal-card" onclick="event.stopPropagation()">
-      <button class="modal-close" onclick="closeDownloadModal()">&times;</button>
-      <div style="text-align:center; margin-bottom:20px;">
-        <div class="diamond-badge" style="width:48px; height:48px; margin:0 auto 12px;">
-          <div class="diamond-inner" style="width:42px; height:42px; font-size:18px;">BJ</div>
-        </div>
-        <h3 style="font-size:20px; color:var(--gold-primary); margin-bottom:6px;">Download Invitation Required</h3>
-        <p style="font-size:13px; color:var(--text-secondary);">
-          BJ JEWELLERS is an exclusive application for registered jewellery trade partners. Enter your invitation code below or request one via WhatsApp.
-        </p>
-      </div>
-
-      <form action="/download" method="GET" style="margin-bottom:16px;">
-        <input type="text" name="token" placeholder="Enter Invitation Token (e.g. inv_...)" required style="width:100%; padding:12px 16px; background:#0B1728; border:1px solid var(--border-card); border-radius:8px; color:#FFF; font-size:14px; margin-bottom:14px;">
-        <button type="submit" class="btn-gold" style="width:100%; justify-content:center; padding:12px;">
-          Verify & Download APK
-        </button>
-      </form>
-
-      <div style="text-align:center; border-top:1px solid var(--border-card); padding-top:16px;">
-        <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">Don't have an invitation code?</p>
-        <a href="https://wa.me/918825425541?text=Hello%20BJ%20JEWELLERS%2C%20I%20would%20like%20to%20request%20an%20application%20download%20invitation." target="_blank" class="btn-outline" style="width:100%; justify-content:center; padding:10px; font-size:13px;">
-          💬 Request Access on WhatsApp
-        </a>
-      </div>
-    </div>
-  </div>
-
   <script>
     function toggleFaq(el) {{
       const item = el.parentElement;
       item.classList.toggle('active');
-    }}
-    function openDownloadModal() {{
-      document.getElementById('downloadModal').style.display = 'flex';
-    }}
-    function closeDownloadModal() {{
-      document.getElementById('downloadModal').style.display = 'none';
     }}
   </script>
 
@@ -1275,17 +1246,18 @@ def get_public_html(request: Request, token: str, latest_release: AppRelease) ->
 @router.get("/", response_class=HTMLResponse)
 @router.get("/download", response_class=HTMLResponse)
 @router.get("/features", response_class=HTMLResponse)
+@router.get("/screenshots", response_class=HTMLResponse)
 @router.get("/about", response_class=HTMLResponse)
 @router.get("/contact", response_class=HTMLResponse)
 @router.get("/faq", response_class=HTMLResponse)
-async def public_landing_page(request: Request, token: str = Query("", description="Optional invitation token"), db: Session = Depends(get_db)):
+async def public_landing_page(request: Request, db: Session = Depends(get_db)):
     latest_release = (
         db.query(AppRelease)
         .filter(AppRelease.is_active == True)
         .order_by(desc(AppRelease.version_code))
         .first()
     )
-    return HTMLResponse(content=get_public_html(request, token, latest_release))
+    return HTMLResponse(content=get_public_html(request, latest_release))
 
 @router.get("/privacy-policy", response_class=HTMLResponse)
 async def privacy_policy_page():

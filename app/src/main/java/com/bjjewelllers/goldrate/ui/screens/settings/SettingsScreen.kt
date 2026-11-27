@@ -82,8 +82,6 @@ fun SettingsScreen() {
 
     var selectedLanguage by remember { mutableStateOf("English") }
     var selectedUnitPref by remember { mutableStateOf("Sovereign (8g)") }
-    var pushNotificationsEnabled by remember { mutableStateOf(value = true) }
-    var rateChimeEnabled by remember { mutableStateOf(value = false) }
 
     var isCheckingUpdate by remember { mutableStateOf(false) }
     var updateManifest by remember { mutableStateOf<UpdateManifestDto?>(null) }
@@ -110,10 +108,6 @@ fun SettingsScreen() {
     }
     val deviceId = remember { DeviceAuthManager.getDeviceId(context) }
     val activationStatus = remember { DeviceAuthManager.getStatus(context) }
-    val isDebug = remember { (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 }
-
-    var backendUrlInput by remember { mutableStateOf(NetworkClient.getBaseUrl()) }
-    var connectionStatusMsg by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -304,36 +298,6 @@ fun SettingsScreen() {
             }
         }
 
-        // Push Notifications & Chime Toggles
-        SectionHeader(
-            title = "Notifications & Sound",
-            subtitle = "Configure live alerts and rate audio chimes",
-        )
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
-            border = BorderStroke(1.dp, CardBorderStroke),
-        ) {
-            Column(modifier = Modifier.padding(vertical = 8.dp)) {
-                SettingToggleRow(
-                    title = "Push Notifications",
-                    subtitle = "Receive instant price alerts & market news",
-                    isChecked = pushNotificationsEnabled,
-                ) {
-                    pushNotificationsEnabled = it
-                }
-                HorizontalDivider(color = SurfaceContainerLow)
-                SettingToggleRow(
-                    title = "Live Rate Update Chime",
-                    subtitle = "Play sound when MCX rates refresh",
-                    isChecked = rateChimeEnabled,
-                ) {
-                    rateChimeEnabled = it
-                }
-            }
-        }
-
         // Market Rates Sync Action
         SectionHeader(
             title = "Market Rates Sync",
@@ -358,89 +322,6 @@ fun SettingsScreen() {
                     Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh", tint = MetallicGold, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(text = "Refresh Market Rates", color = MetallicGold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
-            }
-        }
-
-        // Developer Settings (ONLY visible in DEBUG builds)
-        if (isDebug) {
-            SectionHeader(
-                title = "Developer Settings (Debug Only)",
-                subtitle = "Manual server connection (Hidden in Production Release)",
-            )
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
-                border = BorderStroke(1.dp, CardBorderStroke),
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = "API Base URL:",
-                        fontSize = 11.sp,
-                        color = TextSecondarySlate,
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
-                        value = backendUrlInput,
-                        onValueChange = { backendUrlInput = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
-                        singleLine = true,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { backendUrlInput = "http://localhost:8000/" },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(6.dp),
-                        ) {
-                            Text(text = "USB Tunnel", fontSize = 10.sp)
-                        }
-                        OutlinedButton(
-                            onClick = { backendUrlInput = "http://172.18.6.62:8000/" },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(6.dp),
-                        ) {
-                            Text(text = "Wi-Fi Hotspot", fontSize = 10.sp)
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Button(
-                        onClick = {
-                            NetworkClient.setCustomBaseUrl(backendUrlInput)
-                            scope.launch {
-                                try {
-                                    val health = NetworkClient.apiService.getHealth()
-                                    if (health.isSuccessful) {
-                                        connectionStatusMsg = "✓ Connected: ${health.body()?.app}"
-                                        BullionRepository.refreshAll()
-                                    } else {
-                                        connectionStatusMsg = "✗ Server returned HTTP ${health.code()}"
-                                    }
-                                } catch (e: Exception) {
-                                    connectionStatusMsg = "✗ Connection failed: ${e.message}"
-                                }
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MetallicGold),
-                    ) {
-                        Text(text = "Apply & Test Connection", fontWeight = FontWeight.Bold)
-                    }
-                    if (connectionStatusMsg.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = connectionStatusMsg,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (connectionStatusMsg.startsWith("✓")) BullionGreen else MarketRed,
-                        )
-                    }
                 }
             }
         }
@@ -569,46 +450,6 @@ fun SettingsScreen() {
                     Text("Later", color = TextSecondarySlate)
                 }
             },
-        )
-    }
-}
-
-@Composable
-fun SettingToggleRow(
-    title: String,
-    subtitle: String,
-    isChecked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = PrimaryContainerNavy,
-            )
-            Text(
-                text = subtitle,
-                fontSize = 11.sp,
-                color = TextSecondarySlate,
-            )
-        }
-        Switch(
-            checked = isChecked,
-            onCheckedChange = onCheckedChange,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = PrimaryContainerNavy,
-                checkedTrackColor = SecondaryContainerGold,
-                uncheckedThumbColor = TextSecondarySlate,
-                uncheckedTrackColor = SurfaceContainerLow,
-            ),
         )
     }
 }

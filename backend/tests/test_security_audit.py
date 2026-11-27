@@ -36,8 +36,8 @@ def test_path_traversal_prevention_on_download():
         "....//....//app.env",
     ]
     for path in traversal_vectors:
-        res = client.get(f"/download/apk?token={path}")
-        assert res.status_code in [400, 403, 404]
+        res = client.get(f"/download/apk?version={path}")
+        assert res.status_code in [400, 403, 404, 422]
         assert "password" not in res.text.lower()
 
 def test_tampered_jwt_token_rejection():

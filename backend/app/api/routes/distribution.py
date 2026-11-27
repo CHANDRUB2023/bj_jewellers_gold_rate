@@ -1,6 +1,6 @@
 import os
 from fastapi import APIRouter, Depends, HTTPException, Request, Query, Header
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from typing import Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
@@ -9,82 +9,59 @@ from app.core.config import settings
 from app.core.logging import logger
 from app.db.session import get_db
 from app.db.models import AppRelease, DownloadInvitation, SecurityAuditLog
-from app.services.distribution_service import DistributionService
-from app.services.device_auth_service import DeviceAuthService
 
-router = APIRouter(tags=["Private Distribution"])
+router = APIRouter(tags=["Public & Private Distribution"])
 
 @router.get("/api/v1/distribution/authorize")
-async def authorize_download(
-    token: str = Query(..., description="Download invitation token"),
+async def authorize_download_legacy(
+    token: Optional[str] = Query(None, description="Legacy invitation token"),
     request: Request = None,
     db: Session = Depends(get_db),
 ):
-    ip_addr = request.client.host if request and request.client else "unknown"
-    valid, msg, invitation = DistributionService.verify_and_consume_token(db, token, ip_addr)
-    if not valid or not invitation:
-        raise HTTPException(status_code=403, detail=msg)
-
-    # Return download url with one-time verification
+    """Legacy endpoint preserved for backwards compatibility. Returns direct authorized access."""
+    recipient = "Valued Customer / Partner"
+    if token:
+        inv = db.query(DownloadInvitation).filter(DownloadInvitation.token == token).first()
+        if inv:
+            recipient = inv.recipient_name
     return {
         "status": "authorized",
-        "message": "Download authorized.",
-        "recipient_name": invitation.recipient_name,
-        "remaining_downloads": invitation.max_downloads - invitation.download_count,
-        "download_url": f"/download/apk?token={token}",
+        "recipient_name": recipient,
+        "message": "Direct download authorized for BJ JEWELLERS production release.",
+        "download_url": "/download/apk",
     }
 
 @router.get("/download/apk")
 async def download_apk(
-    token: Optional[str] = Query(None, description="Download invitation token"),
-    version: Optional[int] = Query(None, description="Version code to download"),
-    authorization: Optional[str] = Header(None),
+    version: Optional[int] = Query(None, description="Optional version code to download"),
     request: Request = None,
     db: Session = Depends(get_db),
 ):
+    """
+    Direct Public APK Download Endpoint.
+    Delivers the latest owner-approved, production-signed Android APK immediately.
+    No login, invitation or token required.
+    """
     ip_addr = request.client.host if request and request.client else "unknown"
-    authorized = False
+    user_agent = request.headers.get("user-agent", "unknown")
 
-    # 1. Check if authorized via invitation token
-    if token:
-        valid, msg, invitation = DistributionService.verify_and_consume_token(db, token, ip_addr)
-        if valid and invitation:
-            authorized = True
-
-    # 2. Or check if authorized via existing active device token (for in-app updates!)
-    if not authorized and authorization and authorization.startswith("Bearer "):
-        bearer_token = authorization.split(" ")[1]
-        device = DeviceAuthService.verify_device(db, bearer_token)
-        if device:
-            authorized = True
-
-    if not authorized:
-        # Log unauthorized attempt
-        try:
-            log_entry = SecurityAuditLog(
-                event_type="UNAUTHORIZED_DOWNLOAD_ATTEMPT",
-                ip_address=ip_addr,
-                details=f"Token: {token}, Path: {request.url.path if request else ''}",
-            )
-            db.add(log_entry)
-            db.commit()
-        except Exception:
-            pass
-        raise HTTPException(
-            status_code=403,
-            detail="Unauthorized download request. Valid invitation token or authorized device token required.",
-        )
-
-    # Find release
+    # Query only active, owner-published releases
     query = db.query(AppRelease).filter(AppRelease.is_active == True)
     if version:
         query = query.filter(AppRelease.version_code == version)
     release = query.order_by(desc(AppRelease.version_code)).first()
 
+    if not release:
+        logger.warning(f"[DISTRIBUTION] No active published release found in database.")
+        raise HTTPException(
+            status_code=404,
+            detail="No published release is currently available. Please check back shortly.",
+        )
+
     # Determine APK path on disk
     apk_paths_to_check = [
-        # Storage dir
-        os.path.join(settings.STORAGE_DIR, "releases", release.apk_filename if release else "app-release.apk"),
+        # Storage directory
+        os.path.join(settings.STORAGE_DIR, "releases", release.apk_filename),
         # Built project release APK
         os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "app", "build", "outputs", "apk", "release", "app-release.apk"),
     ]
@@ -99,17 +76,30 @@ async def download_apk(
         logger.error(f"[DISTRIBUTION] Release APK file not found at checked paths: {apk_paths_to_check}")
         raise HTTPException(
             status_code=404,
-            detail="Release APK artifact is currently undergoing signing verification. Please retry shortly.",
+            detail="Release APK artifact is currently undergoing verification. Please retry shortly.",
         )
 
-    filename = release.apk_filename if release else "bj-jewellers-v1.0.0.apk"
+    # Audit log the successful download
+    try:
+        log_entry = SecurityAuditLog(
+            event_type="PUBLIC_APK_DOWNLOAD",
+            ip_address=ip_addr,
+            user_agent=user_agent[:250],
+            details=f"Downloaded {release.apk_filename} (v{release.version_name}, Code {release.version_code}, Size: {release.apk_size_bytes} bytes)",
+        )
+        db.add(log_entry)
+        db.commit()
+    except Exception as e:
+        logger.warning(f"[DISTRIBUTION] Failed to record download audit log: {e}")
+
+    filename = release.apk_filename or "bj-jewellers-v1.0.1.apk"
     return FileResponse(
         path=found_path,
         media_type="application/vnd.android.package-archive",
         filename=filename,
         headers={
-            "Cache-Control": "no-store, no-cache, must-revalidate",
             "Content-Disposition": f'attachment; filename="{filename}"',
             "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "public, max-age=3600",
         },
     )

@@ -18,7 +18,25 @@ client = TestClient(app)
 def setup_db():
     init_db()
 
-def test_download_invitation_quota_and_authorization():
+def test_direct_public_apk_download():
+    # Public download works directly without login or token
+    res = client.get("/download/apk")
+    assert res.status_code == 200
+    assert res.headers["content-type"] == "application/vnd.android.package-archive"
+    assert "attachment;" in res.headers.get("content-disposition", "")
+    assert len(res.content) > 1000000  # verified full APK binary
+
+    db = SessionLocal()
+    try:
+        log = db.query(SecurityAuditLog).filter(
+            SecurityAuditLog.event_type == "PUBLIC_APK_DOWNLOAD"
+        ).order_by(SecurityAuditLog.id.desc()).first()
+        assert log is not None
+        assert "Downloaded" in log.details
+    finally:
+        db.close()
+
+def test_legacy_invitation_authorization():
     db = SessionLocal()
     try:
         invitation = DistributionService.create_invitation(
@@ -29,8 +47,6 @@ def test_download_invitation_quota_and_authorization():
         )
         token = invitation.token
         assert len(token) >= 32
-        assert invitation.max_downloads == 2
-        assert invitation.download_count == 0
 
         # Authorize download call
         res_auth = client.get(f"/api/v1/distribution/authorize?token={token}")
@@ -38,32 +54,6 @@ def test_download_invitation_quota_and_authorization():
         auth_data = res_auth.json()
         assert auth_data["status"] == "authorized"
         assert auth_data["recipient_name"] == "Goldsmith Workshop Coimbatore"
-
-        # First APK download using token
-        res_dl_1 = client.get(f"/download/apk?token={token}")
-        assert res_dl_1.status_code == 200
-        assert res_dl_1.headers["content-type"] == "application/vnd.android.package-archive"
-        assert "attachment;" in res_dl_1.headers.get("content-disposition", "")
-
-        # Check invitation download count incremented
-        db.expire_all()
-        reloaded = db.query(DownloadInvitation).filter(DownloadInvitation.token == token).first()
-        assert reloaded.download_count >= 1
-
-    finally:
-        db.close()
-
-def test_unauthorized_download_attempt_logged():
-    res_unauth = client.get("/download/apk?token=completely-invalid-token-12345")
-    assert res_unauth.status_code == 403
-
-    db = SessionLocal()
-    try:
-        log = db.query(SecurityAuditLog).filter(
-            SecurityAuditLog.event_type == "UNAUTHORIZED_DOWNLOAD_ATTEMPT"
-        ).order_by(SecurityAuditLog.id.desc()).first()
-        assert log is not None
-        assert "invalid-token" in log.details
     finally:
         db.close()
 
