@@ -18,6 +18,8 @@ local.properties
 *.key
 *.pem
 *.p12
+keystore/
+keystore.properties
 signing/
 secrets/
 

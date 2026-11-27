@@ -56,16 +56,23 @@ class BaseProvider(ABC):
 
                     if response.status_code == 200:
                         return response.json()
-                    elif response.status_code == 429:
+
+                    text_lower = response.text.lower()
+                    is_quota_error = (
+                        response.status_code == 429
+                        or (response.status_code in (400, 403) and any(k in text_lower for k in ("quota", "exhausted", "exceeded", "limit reached")))
+                    )
+
+                    if is_quota_error:
                         # Extract Retry-After if provided by provider
                         retry_after = response.headers.get("Retry-After")
-                        cooldown = 3600
+                        cooldown = 14400  # 4 hours cooldown for exhausted monthly plan
                         if retry_after:
                             try:
                                 cooldown = int(retry_after)
                             except ValueError:
-                                cooldown = 3600
-                        self.mark_quota_exhausted(cooldown_seconds=max(cooldown, 300))
+                                cooldown = 14400
+                        self.mark_quota_exhausted(cooldown_seconds=max(cooldown, 1800))
                         return None
                     else:
                         logger.warning(f"[{self.name}] Unexpected status {response.status_code}: {response.text[:200]}")

@@ -299,3 +299,47 @@ data class RateHistoryItemDto(
     @SerializedName("source_timestamp") val sourceTimestamp: String,
     @SerializedName("is_indicative") val isIndicative: Boolean = false,
 )
+
+// Device Activation & Private Update DTOs
+data class ActivateDeviceRequestDto(
+    @SerializedName("device_id") val deviceId: String,
+    @SerializedName("activation_code") val activationCode: String,
+    @SerializedName("public_key") val publicKey: String? = null,
+    @SerializedName("app_version") val appVersion: String? = null,
+    @SerializedName("android_version") val androidVersion: String? = null,
+)
+
+data class ActivationResponseDto(
+    @SerializedName("status") val status: String,
+    @SerializedName("message") val message: String,
+    @SerializedName("access_token") val accessToken: String? = null,
+    @SerializedName("refresh_token") val refreshToken: String? = null,
+    @SerializedName("device_id") val deviceId: String? = null,
+    @SerializedName("expires_in") val expiresIn: Long? = null,
+)
+
+data class UpdateManifestDto(
+    @SerializedName("update_available") val updateAvailable: Boolean = false,
+    @SerializedName("current_version_code") val currentVersionCode: Int = 1,
+    @SerializedName("latest_version_code") val latestVersionCode: Int = 1,
+    @SerializedName("latest_version_name") val latestVersionName: String = "1.0.0",
+    @SerializedName("release_notes") val releaseNotes: String = "",
+    @SerializedName("release_date") val releaseDate: String? = null,
+    @SerializedName("apk_filename") val apkFilename: String? = null,
+    @SerializedName("apk_size_bytes") val apkSizeBytes: Long = 0,
+    @SerializedName("apk_sha256") val apkSha256: String = "",
+    @SerializedName("signing_cert_fingerprint") val signingCertFingerprint: String = "",
+    @SerializedName("download_url") val downloadUrl: String = "",
+    @SerializedName("is_critical") val isCritical: Boolean = false,
+    @SerializedName("is_unsupported_downgrade") val isUnsupportedDowngrade: Boolean = false,
+    @SerializedName("is_below_minimum") val isBelowMinimum: Boolean = false,
+    @SerializedName("manifest_signature") val manifestSignature: String = "",
+)
+
+data class DeviceStatusDto(
+    @SerializedName("status") val status: String,
+    @SerializedName("device_id") val deviceId: String,
+    @SerializedName("device_label") val deviceLabel: String? = null,
+    @SerializedName("activated_at") val activatedAt: String? = null,
+    @SerializedName("last_seen_at") val lastSeenAt: String? = null,
+)

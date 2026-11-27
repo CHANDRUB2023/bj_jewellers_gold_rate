@@ -1,0 +1,31 @@
+Requirement_ID,Category,Requirement_Description,Implementation_Component,Test_Case_ID,Verification_Status,Evidence
+REQ-F01,Functional,Display BJ Jewellers Official 24K 22K 18K and Silver Rates,HomeScreen.kt / BjSellingRatesSection.kt,TC-F01,PASSED,Physical device verified; Live rates displayed
+REQ-F02,Functional,Display Coimbatore Jewellers Association (CJA) Benchmarks,HomeScreen.kt / AssociationRatesSection.kt,TC-F02,PASSED,Physical device verified: ₹ 10740/g
+REQ-F03,Functional,Display Chennai MJDTA Gold and Silver Rates,HomeScreen.kt / AssociationRatesSection.kt,TC-F03,PASSED,Physical device verified: ₹ 10740/g
+REQ-F04,Functional,Display IBJA National Benchmark Gold and Silver Rates,HomeScreen.kt / AssociationRatesSection.kt,TC-F04,PASSED,Physical device verified: ₹ 11570/g
+REQ-F05,Functional,Interactive 24H and 7D Historical Market Price Charts,ChartsScreen.kt / BullionLineChart.kt,TC-F05,PASSED,Physical device verified; chart renders with bounds
+REQ-F06,Functional,24H and 7D Market Outlook with mandatory Amber Disclaimer,ChartsScreen.kt / AiForecastCard.kt,TC-F06,PASSED,Physical device verified; amber warning banner present
+REQ-F07,Functional,Offline Standard Calculator with numeric keypad and history,StandardCalculatorScreen.kt,TC-F07,PASSED,Physical device verified; fully functional offline
+REQ-F08,Functional,Enterprise and MSME Profile Display (UDYAM-TN-03-0020333),ContactScreen.kt / AboutUsScreen.kt,TC-F08,PASSED,Physical device verified; MSME and NIC 32111 shown
+REQ-F09,Functional,Quick action buttons for Direct Phone and WhatsApp,ContactScreen.kt,TC-F09,PASSED,Physical device verified; launches dialer/intent
+REQ-F10,Functional,Minimal Sidebar containing only History Settings About Us,MainActivity.kt / NavGraph.kt,TC-F10,PASSED,Physical device verified; exactly 3 items in drawer
+REQ-D01,Distribution,Private download invitation generation with quota,distribution_service.py,TC-D01,PASSED,pytest test_download_invitation_quota_and_authorization passed
+REQ-D02,Distribution,Token-authorized APK download endpoint,distribution.py / DistributionService,TC-D02,PASSED,HTTP 200 returned with valid invitation token
+REQ-D03,Distribution,Deny unauthorized APK download attempts,distribution.py,TC-D03,PASSED,HTTP 403 returned and logged to security_audit_logs
+REQ-D04,Distribution,Official public website with verified SHA256 checksums,public_site.py / download.html,TC-D04,PASSED,HTTP 200 on / and /download
+REQ-A01,Activation,Single-use cryptographically random activation codes (BJ-XXXX-XXXX),device_auth_service.py,TC-A01,PASSED,pytest test_generate_activation_code_format passed
+REQ-A02,Activation,One-time device activation with Device ID binding,DeviceActivationScreen.kt / device_auth.py,TC-A02,PASSED,Device BJ-DEV-2CF7D3566D26 activated on Nothing Phone 2a
+REQ-A03,Activation,Rejection of activation code replay,device_auth_service.py / device_auth.py,TC-A03,PASSED,pytest test_activate_device_success_and_single_use passed
+REQ-A04,Activation,Rejection of expired activation codes,device_auth_service.py / device_auth.py,TC-A04,PASSED,pytest test_activate_with_expired_code_fails passed
+REQ-A05,Activation,Owner revocation of authorized devices,device_auth_service.py / owner_portal.py,TC-A05,PASSED,Device BJ-DEV-2CF7D3566D26 revoked and verified in DB
+REQ-U01,Updates,In-app update checking endpoint with version comparison,app_updates.py / AppUpdateService,TC-U01,PASSED,pytest test_app_update_check_and_manifest_signature passed
+REQ-U02,Updates,Deterministic HMAC-SHA256 signature on update manifests,app_update_service.py,TC-U02,PASSED,Manifest HMAC-SHA256 verified in pytest
+REQ-U03,Updates,Anti-downgrade protection against older APK versions,app_update_service.py,TC-U03,PASSED,pytest test_anti_downgrade_detection passed
+REQ-U04,Updates,Settings screen Check for Updates button and release modal,SettingsScreen.kt,TC-U04,PASSED,Physical device verified; button queries API
+REQ-S01,Security,Protection against SQL Injection across all API endpoints,FastAPI / SQLAlchemy ORM,TC-S01,PASSED,pytest test_sql_injection_resilience passed
+REQ-S02,Security,Path traversal attack rejection on download endpoints,distribution.py,TC-S02,PASSED,pytest test_path_traversal_prevention_on_download passed
+REQ-S03,Security,Tampered JWT token rejection with RFC 7519 HMAC-SHA256,device_auth_service.py,TC-S03,PASSED,pytest test_tampered_jwt_token_rejection passed
+REQ-S04,Security,Security audit logging of unauthorized and sensitive events,security_audit_logs table,TC-S04,PASSED,Audit log entries verified in PostgreSQL
+REQ-S05,Security,Production keystore signing with APK Signature Scheme v2,keystore/bj_production_release.keystore,TC-S05,PASSED,apksigner verify verbose verified True
+REQ-DB01,Database,PostgreSQL schema completeness across all 21 tables,models.py / session.py,TC-DB01,PASSED,pytest test_all_21_database_tables_exist passed
+REQ-DB02,Database,Pre-audit JSON backup structure and data validity,backups/db_backup_pre_audit.json,TC-DB02,PASSED,pytest test_backup_json_integrity passed

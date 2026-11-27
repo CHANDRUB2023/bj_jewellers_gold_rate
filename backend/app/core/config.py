@@ -21,8 +21,17 @@ class Settings(BaseSettings):
     METALS_DEV_API_KEY: str = ""
     GOLDPRICE_DEV_API_KEY: str = ""
 
-    # Security
+    # Security & Device Authentication
     API_KEY_WRITE_SECRET: str = "bj_jewellers_admin_secure_key_2026"
+    JWT_SECRET: str = "bj_jewellers_jwt_super_secret_production_2026_key"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 43200  # 30 days for mobile devices without daily login
+    UPDATE_MANIFEST_SECRET: str = "bj_jewellers_manifest_hmac_secret_key_2026"
+    OWNER_ADMIN_USERNAME: str = "owner"
+    OWNER_ADMIN_PASSWORD_HASH: str = ""  # Handled securely by auth service
+
+    # Storage for Private Distribution
+    STORAGE_DIR: str = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "storage")
 
     # Server binding
     BACKEND_HOST: str = "0.0.0.0"

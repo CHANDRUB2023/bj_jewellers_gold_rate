@@ -74,4 +74,17 @@ interface BjMarketApiService {
         @Query("category") category: String? = null,
         @Query("limit") limit: Int = 50,
     ): Response<List<RateHistoryItemDto>>
+
+    @POST("api/v1/auth/activate")
+    suspend fun activateDevice(
+        @Body request: ActivateDeviceRequestDto,
+    ): Response<ActivationResponseDto>
+
+    @GET("api/v1/app/check-update")
+    suspend fun checkUpdate(
+        @Query("current_version_code") currentVersionCode: Int,
+    ): Response<UpdateManifestDto>
+
+    @GET("api/v1/auth/status")
+    suspend fun checkDeviceStatus(): Response<DeviceStatusDto>
 }

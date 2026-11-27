@@ -1,61 +1,93 @@
 package com.bjjewelllers.goldrate.ui.screens.settings
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.rememberCoroutineScope
+import com.bjjewelllers.goldrate.BuildConfig
+import com.bjjewelllers.goldrate.data.local.DeviceAuthManager
 import com.bjjewelllers.goldrate.data.remote.NetworkClient
+import com.bjjewelllers.goldrate.data.remote.UpdateManifestDto
 import com.bjjewelllers.goldrate.data.repository.BullionRepository
-import kotlinx.coroutines.launch
 import com.bjjewelllers.goldrate.ui.components.FilterPill
 import com.bjjewelllers.goldrate.ui.components.SectionHeader
 import com.bjjewelllers.goldrate.ui.theme.BullionGreen
 import com.bjjewelllers.goldrate.ui.theme.CardBorderStroke
 import com.bjjewelllers.goldrate.ui.theme.MarketRed
 import com.bjjewelllers.goldrate.ui.theme.MetallicGold
+import com.bjjewelllers.goldrate.ui.theme.PrimaryContainerNavy
 import com.bjjewelllers.goldrate.ui.theme.ScaffoldBg
+import com.bjjewelllers.goldrate.ui.theme.SecondaryContainerGold
 import com.bjjewelllers.goldrate.ui.theme.SoftGoldBg
 import com.bjjewelllers.goldrate.ui.theme.SurfaceContainerLow
 import com.bjjewelllers.goldrate.ui.theme.SurfaceLowest
 import com.bjjewelllers.goldrate.ui.theme.TextOnSurface
 import com.bjjewelllers.goldrate.ui.theme.TextSecondarySlate
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen() {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
     var selectedLanguage by remember { mutableStateOf("English") }
     var selectedUnitPref by remember { mutableStateOf("Sovereign (8g)") }
     var pushNotificationsEnabled by remember { mutableStateOf(value = true) }
     var rateChimeEnabled by remember { mutableStateOf(value = false) }
+
+    var isCheckingUpdate by remember { mutableStateOf(false) }
+    var updateManifest by remember { mutableStateOf<UpdateManifestDto?>(null) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+
+    val appVersionName = "1.0.0"
+    val appVersionCode = 1
+    val deviceId = remember { DeviceAuthManager.getDeviceId(context) }
+    val activationStatus = remember { DeviceAuthManager.getStatus(context) }
 
     var backendUrlInput by remember { mutableStateOf(NetworkClient.getBaseUrl()) }
     var connectionStatusMsg by remember { mutableStateOf("") }
@@ -68,6 +100,107 @@ fun SettingsScreen() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // App Version, Device & Update Information
+        SectionHeader(
+            title = "Device & App Status",
+            subtitle = "Registration, version and official release updates",
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+            border = BorderStroke(1.dp, CardBorderStroke),
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text(text = "BJ JEWELLERS", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryContainerNavy)
+                        Text(text = "Version $appVersionName (Build $appVersionCode) • Production", fontSize = 11.sp, color = TextSecondarySlate)
+                    }
+                    Card(
+                        shape = RoundedCornerShape(4.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (activationStatus == "ACTIVE") BullionGreen.copy(alpha = 0.12f) else SoftGoldBg,
+                        ),
+                    ) {
+                        Text(
+                            text = if (activationStatus == "ACTIVE") "ACTIVATED" else "DEVICE LINKED",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (activationStatus == "ACTIVE") BullionGreen else MetallicGold,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        )
+                    }
+                }
+
+                HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = SurfaceContainerLow)
+
+                Text(
+                    text = "Installation ID: $deviceId",
+                    fontSize = 10.sp,
+                    color = TextSecondarySlate,
+                )
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                Button(
+                    onClick = {
+                        isCheckingUpdate = true
+                        scope.launch {
+                            try {
+                                val resp = NetworkClient.apiService.checkUpdate(appVersionCode)
+                                if (resp.isSuccessful && resp.body() != null) {
+                                    val manifest = resp.body()!!
+                                    if (manifest.updateAvailable) {
+                                        updateManifest = manifest
+                                        showUpdateDialog = true
+                                    } else {
+                                        Toast.makeText(context, "App is up to date (Version $appVersionName)", Toast.LENGTH_SHORT).show()
+                                    }
+                                } else {
+                                    Toast.makeText(context, "Could not check updates. Server responded: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                                }
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "Failed to connect to update server", Toast.LENGTH_SHORT).show()
+                            } finally {
+                                isCheckingUpdate = false
+                            }
+                        }
+                    },
+                    enabled = !isCheckingUpdate,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MetallicGold),
+                ) {
+                    if (isCheckingUpdate) {
+                        CircularProgressIndicator(
+                            color = PrimaryContainerNavy,
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.SystemUpdate,
+                            contentDescription = "Update",
+                            tint = PrimaryContainerNavy,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Check for Updates",
+                            color = PrimaryContainerNavy,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                        )
+                    }
+                }
+            }
+        }
+
         // App Language Preference
         SectionHeader(
             title = "Language Preference",
@@ -154,66 +287,142 @@ fun SettingsScreen() {
             }
         }
 
-        // Backend Server Connection
-        SectionHeader(
-            title = "Backend Server Connection",
-            subtitle = "Local FastAPI & PostgreSQL server link",
-        )
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
-            border = BorderStroke(1.dp, CardBorderStroke),
-        ) {
-            Column(modifier = Modifier.padding(14.dp)) {
-                Text(
-                    text = "API Base URL (Emulator: 10.0.2.2:8000 | Wi-Fi: PC LAN IP)",
-                    fontSize = 11.sp,
-                    color = TextSecondarySlate,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = backendUrlInput,
-                    onValueChange = { backendUrlInput = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    singleLine = true,
-                )
-                Spacer(modifier = Modifier.height(10.dp))
-                Button(
-                    onClick = {
-                        NetworkClient.setCustomBaseUrl(backendUrlInput)
-                        scope.launch {
-                            try {
-                                val health = NetworkClient.apiService.getHealth()
-                                if (health.isSuccessful) {
-                                    connectionStatusMsg = "✓ Connected: ${health.body()?.app} (${health.body()?.database})"
-                                    BullionRepository.refreshAll()
-                                } else {
-                                    connectionStatusMsg = "✗ Server returned HTTP ${health.code()}"
-                                }
-                            } catch (e: Exception) {
-                                connectionStatusMsg = "✗ Connection failed: ${e.message}"
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MetallicGold),
-                ) {
-                    Text(text = "Apply & Test Connection", fontWeight = FontWeight.Bold)
-                }
-                if (connectionStatusMsg.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(8.dp))
+        // Developer / Debug Backend Server Connection
+        if (BuildConfig.DEBUG) {
+            SectionHeader(
+                title = "Backend Server Connection (Debug)",
+                subtitle = "Local FastAPI & PostgreSQL server link",
+            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+                border = BorderStroke(1.dp, CardBorderStroke),
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = connectionStatusMsg,
+                        text = "API Base URL (Emulator: 10.0.2.2:8000 | Wi-Fi: PC LAN IP)",
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (connectionStatusMsg.startsWith("✓")) BullionGreen else MarketRed,
+                        color = TextSecondarySlate,
                     )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = backendUrlInput,
+                        onValueChange = { backendUrlInput = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        singleLine = true,
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Button(
+                        onClick = {
+                            NetworkClient.setCustomBaseUrl(backendUrlInput)
+                            scope.launch {
+                                try {
+                                    val health = NetworkClient.apiService.getHealth()
+                                    if (health.isSuccessful) {
+                                        connectionStatusMsg = "✓ Connected: ${health.body()?.app} (${health.body()?.database})"
+                                        BullionRepository.refreshAll()
+                                    } else {
+                                        connectionStatusMsg = "✗ Server returned HTTP ${health.code()}"
+                                    }
+                                } catch (e: Exception) {
+                                    connectionStatusMsg = "✗ Connection failed: ${e.message}"
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = MetallicGold),
+                    ) {
+                        Text(text = "Apply & Test Connection", fontWeight = FontWeight.Bold)
+                    }
+                    if (connectionStatusMsg.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = connectionStatusMsg,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (connectionStatusMsg.startsWith("✓")) BullionGreen else MarketRed,
+                        )
+                    }
                 }
             }
         }
+    }
+
+    // Update Dialog
+    if (showUpdateDialog && updateManifest != null) {
+        val manifest = updateManifest!!
+        val sizeMb = if (manifest.apkSizeBytes > 0) String.format("%.1f MB", manifest.apkSizeBytes / (1024.0 * 1024.0)) else ""
+
+        AlertDialog(
+            onDismissRequest = { showUpdateDialog = false },
+            title = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.SystemUpdate,
+                        contentDescription = "Update",
+                        tint = MetallicGold,
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "Update Available",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = PrimaryContainerNavy,
+                    )
+                }
+            },
+            text = {
+                Column {
+                    Text(
+                        text = "Version ${manifest.latestVersionName} ${if (sizeMb.isNotEmpty()) "($sizeMb)" else ""}",
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp,
+                        color = PrimaryContainerNavy,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "What's New:",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextSecondarySlate,
+                    )
+                    Text(
+                        text = manifest.releaseNotes.ifBlank { "Performance improvements and bug fixes." },
+                        fontSize = 12.sp,
+                        color = TextOnSurface,
+                        modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
+                    )
+                    Text(
+                        text = "Official Release • BALAMURUGAN JEWEL MANUFACTURERS",
+                        fontSize = 9.sp,
+                        color = TextSecondarySlate,
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showUpdateDialog = false
+                        val url = manifest.downloadUrl.ifBlank { "http://10.0.2.2:8000/download" }
+                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+                        context.startActivity(intent)
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MetallicGold),
+                ) {
+                    Text("Download & Install", color = PrimaryContainerNavy, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showUpdateDialog = false }) {
+                    Text("Later", color = TextSecondarySlate)
+                }
+            },
+        )
     }
 }
 

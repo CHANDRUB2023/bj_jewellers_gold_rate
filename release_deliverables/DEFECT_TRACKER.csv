@@ -1,0 +1,11 @@
+Defect_ID,Category,Severity,Description,Discovered_In,Resolution_Action,Status,Verification_Evidence
+DEF-01,Upstream API,High,GoldAPI monthly quota exhausted returning HTTP 403,Initial Audit,Implemented circuit breaker with 4-hour cooldown; fallback to CJA/SLN local benchmarks,CLOSED,Upstream logs quiet; rates display properly
+DEF-02,Upstream API,High,Metals.dev monthly plan quota exhausted returning HTTP 400,Initial Audit,Enhanced base provider circuit breaker to suppress quota spam; fallback active,CLOSED,Upstream logs quiet; rates display properly
+DEF-03,Build / R8,Medium,Unsupported ProGuard rule -skipnonpubliclibraryclasses,AGP 8.8 Build,Removed obsolete flag from proguard-rules.pro,CLOSED,assembleRelease builds with zero R8 warnings
+DEF-04,Backend DB,Medium,RateHistory model missing product_name attribute in AI outlook,Backend Audit,Updated model column references to instrument and market_type,CLOSED,pytest test_endpoints passed with 100% pass rate
+DEF-05,Android UI,Medium,Sidebar contained redundant market rate and tool items,UI Audit,Stripped redundant drawer items; left Rate History Settings About Us,CLOSED,Physical device verified on Nothing Phone 2a
+DEF-06,Android Client,High,Lack of hardware device gating for private distribution,Security Audit,Implemented DeviceActivationScreen and DeviceAuthManager with JWT tokens,CLOSED,Verified on Nothing Phone 2a with single-use activation code
+DEF-07,Distribution,High,Public unauthenticated download allowed arbitrary scraping,Security Audit,Restricted APK download to valid invitation tokens or active device Bearer tokens,CLOSED,pytest test_unauthorized_download_attempt_logged passed
+DEF-08,Updates,Medium,No in-app update checking or manifest integrity check,Release Audit,Added /api/v1/app/check-update with deterministic HMAC-SHA256 signature,CLOSED,pytest test_app_update_check_and_manifest_signature passed
+DEF-09,Physical Device,Low,Installation signature mismatch on debug-to-release upgrade,Hardware Test,Uninstalled debug build; performed clean release install with production keystore,CLOSED,apksigner and physical device install succeeded
+DEF-10,Android UI,Low,Debug server URL input visible in production builds,Security Review,Wrapped server connection card in if (BuildConfig.DEBUG) check,CLOSED,Physical device verified; card hidden in release APK

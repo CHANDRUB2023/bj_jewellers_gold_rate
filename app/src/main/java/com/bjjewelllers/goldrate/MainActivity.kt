@@ -14,23 +14,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,10 +50,13 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.bjjewelllers.goldrate.data.local.DeviceAuthManager
 import com.bjjewelllers.goldrate.navigation.NavGraph
 import com.bjjewelllers.goldrate.navigation.Screen
 import com.bjjewelllers.goldrate.ui.components.BjBottomNavigation
 import com.bjjewelllers.goldrate.ui.components.BjTopAppBar
+import com.bjjewelllers.goldrate.ui.screens.activation.DeviceActivationScreen
+import com.bjjewelllers.goldrate.ui.screens.calculator.StandardCalculatorScreen
 import com.bjjewelllers.goldrate.ui.theme.BjJewellersTheme
 import com.bjjewelllers.goldrate.ui.theme.PrimaryContainerNavy
 import com.bjjewelllers.goldrate.ui.theme.SecondaryContainerGold
@@ -53,10 +67,80 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        DeviceAuthManager.init(this)
         setContent {
             BjJewellersTheme {
-                MainAppScreen()
+                val context = LocalContext.current
+                var isActivated by remember { mutableStateOf(DeviceAuthManager.isActivated(context)) }
+                var showOfflineCalculatorOnly by remember { mutableStateOf(false) }
+
+                LaunchedEffect(Unit) {
+                    DeviceAuthManager.activationStateFlow.collect { activated ->
+                        isActivated = activated
+                    }
+                }
+
+                if (isActivated) {
+                    MainAppScreen()
+                } else if (showOfflineCalculatorOnly) {
+                    OfflineCalculatorContainer(
+                        onBackToActivation = { showOfflineCalculatorOnly = false },
+                    )
+                } else {
+                    DeviceActivationScreen(
+                        onActivationSuccess = {
+                            isActivated = true
+                        },
+                        onOpenCalculator = {
+                            showOfflineCalculatorOnly = true
+                        },
+                    )
+                }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OfflineCalculatorContainer(onBackToActivation: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = "OFFLINE CALCULATOR",
+                            color = SecondaryContainerGold,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "BJ JEWELLERS (No Activation Required)",
+                            color = Color.White.copy(alpha = 0.7f),
+                            fontSize = 10.sp,
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBackToActivation) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to Activation",
+                            tint = SecondaryContainerGold,
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = PrimaryContainerNavy,
+                ),
+            )
+        },
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            StandardCalculatorScreen()
         }
     }
 }

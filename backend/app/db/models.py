@@ -268,3 +268,86 @@ class BusinessProfile(Base):
     updated_at = Column(DateTime(timezone=True), default=utc_now)
 
 
+# =========================================================================
+# PRIVATE DISTRIBUTION, DEVICE AUTHORIZATION, RELEASES & SECURITY LOGS
+# =========================================================================
+
+class AuthorizedDevice(Base):
+    __tablename__ = "authorized_devices"
+
+    id = Column(IdBigInt, primary_key=True, autoincrement=True)
+    device_id = Column(String(100), unique=True, nullable=False, index=True)
+    device_label = Column(String(100), nullable=True)
+    public_key = Column(Text, nullable=True)
+    status = Column(String(20), default="ACTIVE", index=True)  # ACTIVE, REVOKED
+    app_version = Column(String(20), nullable=True)
+    android_version = Column(String(20), nullable=True)
+    activated_at = Column(DateTime(timezone=True), default=utc_now)
+    last_seen_at = Column(DateTime(timezone=True), default=utc_now)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    revocation_reason = Column(String(255), nullable=True)
+
+class ActivationCode(Base):
+    __tablename__ = "activation_codes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    code = Column(String(32), unique=True, nullable=False, index=True)
+    device_label = Column(String(100), nullable=True)
+    is_used = Column(Boolean, default=False, index=True)
+    used_by_device_id = Column(String(100), nullable=True)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    used_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+class DownloadInvitation(Base):
+    __tablename__ = "download_invitations"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    token = Column(String(64), unique=True, nullable=False, index=True)
+    recipient_name = Column(String(100), nullable=True)
+    download_count = Column(Integer, default=0)
+    max_downloads = Column(Integer, default=5)
+    is_revoked = Column(Boolean, default=False)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+class AppRelease(Base):
+    __tablename__ = "app_releases"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    version_name = Column(String(20), nullable=False)
+    version_code = Column(Integer, unique=True, nullable=False, index=True)
+    release_notes = Column(Text, nullable=False)
+    apk_filename = Column(String(255), nullable=False)
+    apk_sha256 = Column(String(64), nullable=False)
+    apk_size_bytes = Column(BigInteger, nullable=False)
+    signing_cert_fingerprint = Column(String(100), nullable=False)
+    min_supported_version = Column(Integer, default=1)
+    is_critical = Column(Boolean, default=False)
+    is_active = Column(Boolean, default=True)
+    manifest_signature = Column(Text, nullable=False)
+    release_date = Column(DateTime(timezone=True), default=utc_now)
+
+class SecurityAuditLog(Base):
+    __tablename__ = "security_audit_logs"
+
+    id = Column(IdBigInt, primary_key=True, autoincrement=True)
+    event_type = Column(String(50), nullable=False, index=True)
+    device_id = Column(String(100), nullable=True, index=True)
+    ip_address = Column(String(50), nullable=True)
+    user_agent = Column(String(255), nullable=True)
+    details = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now, index=True)
+
+class AdminUser(Base):
+    __tablename__ = "admin_users"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    username = Column(String(50), unique=True, nullable=False, index=True)
+    hashed_password = Column(String(255), nullable=False)
+    role = Column(String(20), default="OWNER")
+    last_login = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now)
+
+
+
