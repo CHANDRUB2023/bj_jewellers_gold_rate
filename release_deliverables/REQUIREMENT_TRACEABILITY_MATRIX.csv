@@ -39,20 +39,20 @@ REQ-F37,Functional,Bottom Menu Item Opens Minimal Sidebar,Functional Component,T
 REQ-F38,Functional,Navy Blue (#0B1728) & Gold (#FFD078) Theme,Functional Component,TC-F38,PASSED,Verified across all 5 main screens
 REQ-F39,Functional,Gold Monogram Logo Rendering with Rounded Corners,Functional Component,TC-F39,PASSED,Verified on Activation and Sidebar
 REQ-F40,Functional,Android Back Button Navigation Stack Integrity,Functional Component,TC-F40,PASSED,No orphaned backstack destinations
-REQ-D01,Distribution,Generate Cryptographically Secure 12-char Token,Distribution Component,TC-D01,PASSED,pytest test_download_invitation_quota passed
-REQ-D02,Distribution,Download Invitation Expiry Window Enforcement,Distribution Component,TC-D02,PASSED,HTTP 403 returned on expired token
-REQ-D03,Distribution,Invitation Quota Tracking and Decrement,Distribution Component,TC-D03,PASSED,PostgreSQL download counter verified
-REQ-D04,Distribution,Invitation Quota Exhaustion Returns HTTP 403,Distribution Component,TC-D04,PASSED,HTTP 403 returned with quota error
-REQ-D05,Distribution,Owner Revocation of Download Invitation Token,Distribution Component,TC-D05,PASSED,HTTP 403 returned on revoked token
-REQ-D06,Distribution,Authorized APK Download Streaming (HTTP 200),Distribution Component,TC-D06,PASSED,HTTP 200 returned with binary stream
-REQ-D07,Distribution,Reject Unauthorized APK Download Attempt,Distribution Component,TC-D07,PASSED,pytest test_unauthorized_download passed
-REQ-D08,Distribution,Missing Download Token Rejection (HTTP 403),Distribution Component,TC-D08,PASSED,HTTP 403 returned cleanly
-REQ-D09,Distribution,Security Audit Logging of Download Attempts,Distribution Component,TC-D09,PASSED,Audit log records verified in DB
+REQ-D01,Distribution,Direct Public APK Download without Tokens,Distribution Component,TC-D01,PASSED,pytest test_direct_public_apk_download passed
+REQ-D02,Distribution,Legacy Invitation Token Expiry Enforcement,Distribution Component,TC-D02,PASSED,pytest test_legacy_invitation_authorization passed
+REQ-D03,Distribution,Public Download Audit Trail Logging,Distribution Component,TC-D03,PASSED,PostgreSQL audit log counter verified
+REQ-D04,Distribution,Direct Public Download HEAD/GET HTTP 200 Streaming,Distribution Component,TC-D04,PASSED,HTTP 200 returned with binary stream
+REQ-D05,Distribution,Public Download File Integrity Verification,Distribution Component,TC-D05,PASSED,APK checksum verified in storage
+REQ-D06,Distribution,Direct APK Download Speed and Latency Verification,Distribution Component,TC-D06,PASSED,HTTP 200 returned with full binary stream
+REQ-D07,Distribution,Obsolete Invitation Barrier Retirement,Distribution Component,TC-D07,PASSED,Single-use device activation enforced
+REQ-D08,Distribution,Public Download Input Sanitation & Type Safety,Distribution Component,TC-D08,PASSED,HTTP 422 returned cleanly on invalid version
+REQ-D09,Distribution,Security Audit Logging of Direct Public Downloads,Distribution Component,TC-D09,PASSED,Audit log records verified in DB
 REQ-D10,Distribution,Path Traversal Attack Prevention on Downloads,Distribution Component,TC-D10,PASSED,pytest test_path_traversal passed
 REQ-D11,Distribution,Public Website Landing Page (/) Rendering,Distribution Component,TC-D11,PASSED,pytest test_public_website passed
 REQ-D12,Distribution,Public Download Page (/download) Rendering,Distribution Component,TC-D12,PASSED,Page renders cleanly with checksum
 REQ-D13,Distribution,Public Privacy Policy (/privacy-policy) Display,Distribution Component,TC-D13,PASSED,Page renders cleanly
-REQ-D14,Distribution,Public Terms of Service (/terms) Display,Distribution Component,TC-D14,PASSED,Page renders cleanly
+REQ-D14,Distribution,Public Terms & Conditions (/terms) Display,Distribution Component,TC-D14,PASSED,Page renders cleanly
 REQ-D15,Distribution,Owner Distribution Management API Access,Distribution Component,TC-D15,PASSED,Admin token required for portal API
 REQ-U01,Updates,App Update Check API Endpoint (/check-update),Updates Component,TC-U01,PASSED,pytest test_app_update_check passed
 REQ-U02,Updates,Update Available Detection (client < latest),Updates Component,TC-U02,PASSED,pytest test_app_update_detection passed

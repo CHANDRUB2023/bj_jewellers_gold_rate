@@ -86,4 +86,4 @@ def test_public_website_pages_render():
 
     res_terms = client.get("/terms")
     assert res_terms.status_code == 200
-    assert "Terms of Use" in res_terms.text
+    assert "Terms" in res_terms.text

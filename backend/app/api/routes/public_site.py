@@ -10,7 +10,7 @@ from app.db.models import AppRelease
 
 router = APIRouter(tags=["Public Website"])
 
-def get_public_html(request: Request, latest_release: AppRelease) -> str:
+def get_public_html(request: Request, latest_release: AppRelease, page_title: str = "BJ JEWELLERS | Gold & Silver Market Rates") -> str:
     ver_name = latest_release.version_name if latest_release else "1.0.1"
     ver_code = latest_release.version_code if latest_release else 2
     size_mb = f"{latest_release.apk_size_bytes / (1024*1024):.2f} MB" if latest_release else "1.48 MB"
@@ -22,11 +22,64 @@ def get_public_html(request: Request, latest_release: AppRelease) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BJ JEWELLERS — Live Bullion & Jewellery Rates | Official Android App</title>
+  <title>{page_title}</title>
   <meta name="description" content="Official Android application of BJ JEWELLERS (BALAMURUGAN JEWEL MANUFACTURERS), Coimbatore. Real-time CJA Coimbatore gold rates, Chennai MJDTA rates, MCX bullion, historical price charts, AI market outlook, and offline jewellery tools.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Favicons and App Icons -->
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#0B1728">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{page_title}">
+  <meta property="og:description" content="Official Android application of BJ JEWELLERS (BALAMURUGAN JEWEL MANUFACTURERS), Coimbatore. Real-time gold & silver market rates, charts, AI forecast and offline calculator.">
+  <meta property="og:image" content="/static/og-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{page_title}">
+  <meta name="twitter:description" content="Official Android application of BJ JEWELLERS, Coimbatore. Real-time bullion rates, charts, and offline calculator.">
+  <meta name="twitter:image" content="/static/og-preview.png">
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "BJ JEWELLERS",
+    "operatingSystem": "Android 8.0+",
+    "applicationCategory": "FinanceApplication",
+    "offers": {{
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "INR"
+    }},
+    "author": {{
+      "@type": "Organization",
+      "name": "BALAMURUGAN JEWEL MANUFACTURERS",
+      "address": {{
+        "@type": "PostalAddress",
+        "streetAddress": "No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park",
+        "addressLocality": "Coimbatore",
+        "addressRegion": "Tamil Nadu",
+        "postalCode": "641001",
+        "addressCountry": "IN"
+      }},
+      "telephone": "+91 8825425541"
+    }}
+  }}
+  </script>
   <style>
     :root {{
       --bg-primary: #0B1728;
@@ -1243,21 +1296,36 @@ def get_public_html(request: Request, latest_release: AppRelease) -> str:
 </html>
 """
 
+PAGE_TITLES = {
+    "/": "BJ JEWELLERS | Gold & Silver Market Rates",
+    "/features": "Application Features | BJ JEWELLERS",
+    "/download": "Download Android App | BJ JEWELLERS",
+    "/installation-guide": "Installation Guide | BJ JEWELLERS",
+    "/guide": "Installation Guide | BJ JEWELLERS",
+    "/about": "About Us | BJ JEWELLERS",
+    "/contact": "Contact & Support | BJ JEWELLERS",
+    "/faq": "Frequently Asked Questions | BJ JEWELLERS",
+}
+
 @router.get("/", response_class=HTMLResponse)
 @router.get("/download", response_class=HTMLResponse)
 @router.get("/features", response_class=HTMLResponse)
 @router.get("/screenshots", response_class=HTMLResponse)
+@router.get("/installation-guide", response_class=HTMLResponse)
+@router.get("/guide", response_class=HTMLResponse)
 @router.get("/about", response_class=HTMLResponse)
 @router.get("/contact", response_class=HTMLResponse)
 @router.get("/faq", response_class=HTMLResponse)
 async def public_landing_page(request: Request, db: Session = Depends(get_db)):
+    path = request.url.path
+    title = PAGE_TITLES.get(path, "BJ JEWELLERS | Gold & Silver Market Rates")
     latest_release = (
         db.query(AppRelease)
         .filter(AppRelease.is_active == True)
         .order_by(desc(AppRelease.version_code))
         .first()
     )
-    return HTMLResponse(content=get_public_html(request, latest_release))
+    return HTMLResponse(content=get_public_html(request, latest_release, page_title=title))
 
 @router.get("/privacy-policy", response_class=HTMLResponse)
 async def privacy_policy_page():
@@ -1270,17 +1338,51 @@ async def privacy_policy_page():
     import html as html_lib
     escaped = html_lib.escape(content).replace("\n", "<br>")
     return HTMLResponse(content=f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><title>Privacy Policy — BJ JEWELLERS</title>
-<style>
-  body{{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#0B1728; color:#F8FAFC; padding:40px 24px; max-width:850px; margin:0 auto; line-height:1.7;}}
-  a{{color:#FFD078; text-decoration:none; font-weight:600;}}
-  a:hover{{text-decoration:underline;}}
-  h1,h2,h3{{color:#FFD078; font-family:'Cinzel', serif; margin-top:28px;}}
-  pre{{white-space:pre-wrap; background:#14243B; padding:24px; border-radius:12px; border:1px solid #1E3352; font-family:inherit; font-size:14px;}}
-</style>
-</head><body><p style="margin-bottom:20px;"><a href="/">← Return to BJ JEWELLERS</a></p><pre>{escaped}</pre></body></html>""")
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | BJ JEWELLERS</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#0B1728">
+  <style>
+    body {{
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0B1728;
+      color: #F8FAFC;
+      padding: 40px 24px;
+      max-width: 850px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }}
+    a {{ color: #FFD078; text-decoration: none; font-weight: 600; }}
+    a:hover {{ text-decoration: underline; }}
+    h1,h2,h3 {{ color: #FFD078; font-family: 'Cinzel', serif; margin-top: 28px; }}
+    pre {{
+      white-space: pre-wrap;
+      background: #14243B;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #1E3352;
+      font-family: inherit;
+      font-size: 14px;
+    }}
+  </style>
+</head>
+<body>
+  <p style="margin-bottom:20px;"><a href="/">← Return to BJ JEWELLERS</a></p>
+  <pre>{escaped}</pre>
+</body>
+</html>""")
 
 @router.get("/terms", response_class=HTMLResponse)
+@router.get("/terms-and-conditions", response_class=HTMLResponse)
 async def terms_page():
     terms_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "TERMS_OF_USE.md")
     content = ""
@@ -1291,12 +1393,45 @@ async def terms_page():
     import html as html_lib
     escaped = html_lib.escape(content).replace("\n", "<br>")
     return HTMLResponse(content=f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><title>Terms of Use — BJ JEWELLERS</title>
-<style>
-  body{{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#0B1728; color:#F8FAFC; padding:40px 24px; max-width:850px; margin:0 auto; line-height:1.7;}}
-  a{{color:#FFD078; text-decoration:none; font-weight:600;}}
-  a:hover{{text-decoration:underline;}}
-  h1,h2,h3{{color:#FFD078; font-family:'Cinzel', serif; margin-top:28px;}}
-  pre{{white-space:pre-wrap; background:#14243B; padding:24px; border-radius:12px; border:1px solid #1E3352; font-family:inherit; font-size:14px;}}
-</style>
-</head><body><p style="margin-bottom:20px;"><a href="/">← Return to BJ JEWELLERS</a></p><pre>{escaped}</pre></body></html>""")
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms & Conditions | BJ JEWELLERS</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#0B1728">
+  <style>
+    body {{
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0B1728;
+      color: #F8FAFC;
+      padding: 40px 24px;
+      max-width: 850px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }}
+    a {{ color: #FFD078; text-decoration: none; font-weight: 600; }}
+    a:hover {{ text-decoration: underline; }}
+    h1,h2,h3 {{ color: #FFD078; font-family: 'Cinzel', serif; margin-top: 28px; }}
+    pre {{
+      white-space: pre-wrap;
+      background: #14243B;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #1E3352;
+      font-family: inherit;
+      font-size: 14px;
+    }}
+  </style>
+</head>
+<body>
+  <p style="margin-bottom:20px;"><a href="/">← Return to BJ JEWELLERS</a></p>
+  <pre>{escaped}</pre>
+</body>
+</html>""")

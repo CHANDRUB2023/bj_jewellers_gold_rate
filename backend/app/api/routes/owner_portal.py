@@ -65,9 +65,18 @@ def _owner_layout(title: str, active_tab: str, content: str) -> str:
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{title} — BJ JEWELLERS Owner Portal</title>
+  <title>{title} | BJ JEWELLERS</title>
+  <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
   <style>
     :root {{
       --bg-body: #070D19;
@@ -371,10 +380,12 @@ def _owner_layout(title: str, active_tab: str, content: str) -> str:
 
     <ul class="sidebar-menu">
       <li><a href="/owner/dashboard" class="{'active' if active_tab == 'dashboard' else ''}">📊 Dashboard</a></li>
-      <li><a href="/owner/devices" class="{'active' if active_tab == 'devices' else ''}">📱 Devices</a></li>
+      <li><a href="/owner/devices" class="{'active' if active_tab == 'devices' else ''}">📱 Device Management</a></li>
       <li><a href="/owner/activation-codes" class="{'active' if active_tab == 'codes' else ''}">🔑 Activation Codes</a></li>
-      <li><a href="/owner/releases" class="{'active' if active_tab == 'releases' else ''}">📦 APK Releases & Downloads</a></li>
+      <li><a href="/owner/releases" class="{'active' if active_tab == 'releases' else ''}">📦 Release Management</a></li>
+      <li><a href="/owner/download-history" class="{'active' if active_tab == 'downloads' else ''}">📥 Download History</a></li>
       <li><a href="/owner/security-logs" class="{'active' if active_tab == 'logs' else ''}">🛡️ Security Audit Logs</a></li>
+      <li><a href="/owner/settings" class="{'active' if active_tab == 'settings' else ''}">⚙️ Account Settings</a></li>
     </ul>
 
     <div class="sidebar-footer">
@@ -412,7 +423,14 @@ async def owner_login_page(request: Request, error: str = Query("")):
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Owner Login — BJ JEWELLERS</title>
+  <title>Owner Login | BJ JEWELLERS</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
@@ -687,67 +705,75 @@ async def owner_codes_page(request: Request, db: Session = Depends(get_db)):
     """
     return HTMLResponse(content=_owner_layout("Activation Codes", "codes", content))
 
-# Download Invitations Page
-@router.get("/owner/invitations", response_class=HTMLResponse)
-async def owner_invitations_page(request: Request, db: Session = Depends(get_db)):
+# Download History Page
+@router.get("/owner/download-history", response_class=HTMLResponse)
+@router.get("/owner/downloads", response_class=HTMLResponse)
+async def owner_download_history_page(request: Request, db: Session = Depends(get_db)):
     if not _is_owner_authenticated(request):
         return RedirectResponse(url="/owner/login", status_code=303)
 
-    invitations = db.query(DownloadInvitation).order_by(desc(DownloadInvitation.created_at)).all()
-    rows = ""
-    for inv in invitations:
-        inv_url = f"{request.base_url}download?token={inv.token}"
-        whatsapp_msg = f"Hello {inv.recipient_name}, here is your official download link for the BJ JEWELLERS Android app: {inv_url}"
-        whatsapp_url = f"https://wa.me/?text={whatsapp_msg}"
+    downloads = (
+        db.query(SecurityAuditLog)
+        .filter(SecurityAuditLog.event_type == "PUBLIC_APK_DOWNLOAD")
+        .order_by(desc(SecurityAuditLog.created_at))
+        .limit(100)
+        .all()
+    )
+    total_dl = db.query(SecurityAuditLog).filter(SecurityAuditLog.event_type == "PUBLIC_APK_DOWNLOAD").count()
 
+    rows = ""
+    for dl in downloads:
+        dt_str = dl.created_at.strftime("%Y-%m-%d %H:%M:%S") if dl.created_at else "-"
+        ua = (dl.user_agent or "Unknown")[:60]
         rows += f"""<tr>
-            <td><strong>{inv.recipient_name or 'General User'}</strong></td>
-            <td><code>{inv.token[:12]}...</code></td>
-            <td>{inv.download_count} / {inv.max_downloads}</td>
-            <td>{inv.expires_at.strftime('%Y-%m-%d %H:%M') if inv.expires_at else 'Never'}</td>
-            <td>
-              <button class="btn-sm" onclick="navigator.clipboard.writeText('{inv_url}'); alert('Copied link: {inv_url}');">Copy Link</button>
-              <a href="{whatsapp_url}" target="_blank" class="btn-sm" style="color:#22C55E; text-decoration:none; margin-left:6px;">Share WhatsApp</a>
-            </td>
+            <td>{dt_str}</td>
+            <td><code>{dl.ip_address or 'Unknown'}</code></td>
+            <td style="font-size:12px; color:#AAB5C4;">{ua}</td>
+            <td><span class="status-badge" style="background:#22C55E22; color:#22C55E;">PUBLIC DOWNLOAD</span></td>
+            <td style="font-size:12px; color:#AAB5C4;">{dl.details or 'Latest Release APK'}</td>
         </tr>"""
 
     content = f"""
-    <div class="card" style="max-width:600px; margin-bottom:28px;">
-      <div class="card-title">📥 Issue New Download Invitation</div>
-      <form method="POST" action="/owner/invitations/generate" style="margin-top:14px;">
-        <div class="form-group">
-          <label>Recipient Name / Business Name</label>
-          <input type="text" name="recipient" placeholder="e.g. Sri Murugan Jewellery Retail Partner" required>
-        </div>
-        <div class="form-group">
-          <label>Max Downloads Allowed</label>
-          <input type="number" name="max_downloads" value="5" min="1" max="50">
-        </div>
-        <button type="submit" class="btn-gold">Create Invitation Link</button>
-      </form>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="label">Total Public APK Downloads</div>
+        <div class="value">{total_dl}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Public Download Endpoint</div>
+        <div class="value" style="font-size:16px; color:#FFD078; font-family:monospace; margin-top:8px;">/download/apk</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Distribution Model</div>
+        <div class="value" style="font-size:14px; color:#22C55E; margin-top:8px;">Open Public Download</div>
+      </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <div class="card-title">Active Download Invitations ({len(invitations)})</div>
+        <div class="card-title">Recent Public APK Download Logs (Last 100)</div>
       </div>
       <table>
         <thead>
           <tr>
-            <th>Recipient</th>
-            <th>Token</th>
-            <th>Quota Used</th>
-            <th>Expires At</th>
-            <th>Actions</th>
+            <th>Timestamp</th>
+            <th>Client IP</th>
+            <th>Client User-Agent</th>
+            <th>Type</th>
+            <th>Release Details</th>
           </tr>
         </thead>
         <tbody>
-          {rows if rows else '<tr><td colspan="5" style="text-align:center; color:#94A3B8; padding:24px;">No invitations generated yet.</td></tr>'}
+          {rows if rows else '<tr><td colspan="5" style="text-align:center; color:#94A3B8; padding:24px;">No download records logged yet.</td></tr>'}
         </tbody>
       </table>
     </div>
     """
-    return HTMLResponse(content=_owner_layout("Download Invitations", "invitations", content))
+    return HTMLResponse(content=_owner_layout("Download History", "downloads", content))
+
+@router.get("/owner/invitations")
+async def owner_invitations_redirect():
+    return RedirectResponse(url="/owner/download-history", status_code=301)
 
 # APK Releases Page
 @router.get("/owner/releases", response_class=HTMLResponse)
@@ -790,7 +816,7 @@ async def owner_releases_page(request: Request, db: Session = Depends(get_db)):
       </table>
     </div>
     """
-    return HTMLResponse(content=_owner_layout("Releases", "releases", content))
+    return HTMLResponse(content=_owner_layout("Release Management", "releases", content))
 
 # Security Logs Page
 @router.get("/owner/security-logs", response_class=HTMLResponse)
@@ -830,7 +856,48 @@ async def owner_logs_page(request: Request, db: Session = Depends(get_db)):
       </table>
     </div>
     """
-    return HTMLResponse(content=_owner_layout("Security Logs", "logs", content))
+    return HTMLResponse(content=_owner_layout("Security Audit Logs", "logs", content))
+
+# Owner Account Settings Page
+@router.get("/owner/settings", response_class=HTMLResponse)
+@router.get("/owner/account", response_class=HTMLResponse)
+async def owner_account_settings_page(request: Request, db: Session = Depends(get_db)):
+    if not _is_owner_authenticated(request):
+        return RedirectResponse(url="/owner/login", status_code=303)
+
+    content = f"""
+    <div class="card" style="max-width:700px;">
+      <div class="card-header">
+        <div class="card-title">🏢 Enterprise Identity & Registration</div>
+      </div>
+      <table style="margin-top:12px;">
+        <tr><td style="width:220px; color:#94A3B8;">Brand Name</td><td><strong style="color:#FFD078;">BJ JEWELLERS</strong></td></tr>
+        <tr><td style="color:#94A3B8;">Registered Enterprise</td><td><strong>BALAMURUGAN JEWEL MANUFACTURERS</strong></td></tr>
+        <tr><td style="color:#94A3B8;">Business Category</td><td>Gold Ornaments Manufacturers (Est. 2010)</td></tr>
+        <tr><td style="color:#94A3B8;">MSME Udyam Registration</td><td><code>UDYAM-TN-03-0020333</code> (NIC 32111)</td></tr>
+        <tr><td style="color:#94A3B8;">Registered Works Address</td><td>No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park, Coimbatore, TN 641001</td></tr>
+        <tr><td style="color:#94A3B8;">Direct Contacts</td><td>+91 9994911233 / +91 8825425541</td></tr>
+        <tr><td style="color:#94A3B8;">Official Support WhatsApp</td><td>+91 8825425541</td></tr>
+      </table>
+    </div>
+
+    <div class="card" style="max-width:700px;">
+      <div class="card-header">
+        <div class="card-title">🛡️ Security & Distribution Architecture</div>
+      </div>
+      <table style="margin-top:12px;">
+        <tr><td style="width:220px; color:#94A3B8;">Distribution Model</td><td><span class="status-badge" style="background:#22C55E22; color:#22C55E;">PUBLIC APK + DEVICE-BOUND AUTHORIZATION</span></td></tr>
+        <tr><td style="color:#94A3B8;">Device Authorization</td><td>Expiring, single-use, cryptographically random activation codes</td></tr>
+        <tr><td style="color:#94A3B8;">App Update Security</td><td>RSA-2048 PKCS#1 v1.5 with SHA-256 digital signature manifest verification</td></tr>
+        <tr><td style="color:#94A3B8;">Session Protocol</td><td>Signed HMAC-SHA256 HttpOnly cookie with 12-hour expiration</td></tr>
+        <tr><td style="color:#94A3B8;">Security Headers</td><td>HSTS, nosniff, DENY frame options, strict referrer policy</td></tr>
+      </table>
+      <div style="margin-top:20px;">
+        <a href="/owner/logout" class="btn-danger" style="text-decoration:none; padding:8px 16px; display:inline-block;">Terminate Active Session (Sign Out)</a>
+      </div>
+    </div>
+    """
+    return HTMLResponse(content=_owner_layout("Account Settings", "settings", content))
 
 # Actions
 @router.post("/owner/codes/generate")

@@ -1,0 +1,21 @@
+{
+  "name": "BJ JEWELLERS - Live Gold & Silver Market Rates",
+  "short_name": "BJ JEWELLERS",
+  "description": "Official gold and silver market monitoring application by BALAMURUGAN JEWEL MANUFACTURERS, Coimbatore.",
+  "icons": [
+    {
+      "src": "/static/favicons/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/favicons/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#0B1728",
+  "background_color": "#0B1728",
+  "display": "standalone",
+  "orientation": "portrait"
+}

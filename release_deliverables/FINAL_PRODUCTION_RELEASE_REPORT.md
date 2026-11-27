@@ -3,18 +3,19 @@
 **Registered Enterprise:** BALAMURUGAN JEWEL MANUFACTURERS (Est. 2010)  
 **MSME Registration:** UDYAM-TN-03-0020333 (NIC Code: 32111)  
 **Location:** No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park, Coimbatore, TN 641001  
-**Date:** November 27, 2026  
-**Final Release Decision:** **GO (PRODUCTION READY - PENDING CLOUD HOSTING PROVISIONING)**
+**Date:** November 28, 2026  
+**Final Release Decision:** **GO (PRODUCTION READY - CLOUD READY)**
 
 ---
 
 ## 1. Executive Summary
 
-The BJ JEWELLERS application ecosystem has been upgraded to a commercial-quality, secure production release consisting of four clearly separated modules:
-1. **Public Landing & Download Website:** Matches the owner's luxury reference design with zero administrative exposure, verified Android mockups, feature cards, and download banner.
-2. **Independent Private Owner Portal:** Complete architectural separation under `/owner/*` protected by signed session cookies, managing devices, single-use activation codes, invitations, and releases.
+The BJ JEWELLERS application ecosystem has been upgraded to a commercial-quality, secure production release consisting of five clearly separated modules:
+1. **Public Landing & Direct Download Website:** Matches the owner's luxury reference design with official BJ favicons, verified pure binary screenshots captured from Nothing Phone 2a, SEO structured data, and open direct APK download without invitation tokens.
+2. **Independent Private Owner Portal:** Complete architectural separation under `/owner/*` protected by signed session cookies and `noindex, nofollow` directives, managing devices, single-use activation codes, release manifests, download history, and security audit logs.
 3. **Clean Android Application:** Technical connection settings completely removed from the release build; automatic background synchronization with live CJA Coimbatore, MJDTA Chennai, and IBJA feeds.
-4. **Backend & Persistent Storage:** FastAPI + PostgreSQL active with 30/30 automated pytest tests passing, authorized APK delivery, and asymmetric update signing.
+4. **Backend & Persistent Storage:** FastAPI + PostgreSQL active with 30/30 automated pytest tests passing, direct APK delivery, and asymmetric update signing.
+5. **Cloud Infrastructure Integration:** Render deployment blueprint (`render.yaml`), Neon serverless PostgreSQL connection string normalization (`postgresql+psycopg://...sslmode=require`), and GitHub Releases integration (`CHANDRUB2023/bj-jewellers-releases`).
 
 ---
 
@@ -27,26 +28,40 @@ The BJ JEWELLERS application ecosystem has been upgraded to a commercial-quality
 | **Version Code** | `2` |
 | **APK Binary** | `app/build/outputs/apk/release/app-release.apk` |
 | **Storage Binary** | `backend/storage/releases/bj-jewellers-v1.0.1.apk` |
-| **APK File Size** | **1,557,930 bytes** (~1.48 MB) |
-| **SHA-256 Checksum** | `1CE470749966932850F6CA5302A91758C1651A40DE492BEBE82B991D384977CC` |
+| **APK File Size** | **1,557,930 bytes** (~1.49 MB) |
+| **SHA-256 Checksum** | `93443a6482d6114d3985b65f2a0207d26a858faf416d6150fa507886e3b4d4f5` |
 | **Signing Cert Fingerprint** | `47:5D:9C:27:EF:4C:73:57:64:B4:83:85:45:C7:17:0A:18:4A:3D:67:FF:60:5D:D0:46:1D:81:4C:98:2A:E7:DF` |
-| **Asymmetric Manifest Sig** | `W1S/DrSptQ9l8oIAXA0z...` (RSA-2048 PKCS#1 v1.5 SHA-256) |
-| **Git Commit Checkpoint** | `6d0edbd` (on branch `master`) |
-| **Configured Git Remote** | `https://github.com/CHANDRUB2023/bj_jewellers_gold_rate.git` |
+| **Public Releases Repo** | `https://github.com/CHANDRUB2023/bj-jewellers-releases.git` |
+| **Source Code Remote** | `https://github.com/CHANDRUB2023/bj_jewellers_gold_rate.git` |
+| **Neon Organization** | `org-bitter-term-59630868` |
+| **Neon Project / Branch** | `withered-dream-18229209` (Branch: `production`) |
 
 ---
 
 ## 3. Verified Ecosystem URLs
 
-### Local / Hybrid Staging URLs:
-- **Public Landing Website:** `http://localhost:8000/` (or `http://172.18.6.62:8000/`)
-- **APK Download Section:** `http://localhost:8000/#download`
-- **Authorized Download API:** `http://localhost:8000/download/apk?token=<token>`
+### Public & Distribution URLs:
+- **Public Landing Website:** `http://localhost:8000/`
+- **Direct Public APK Download:** `http://localhost:8000/download/apk`
+- **Application Features:** `http://localhost:8000/features`
+- **Installation Guide:** `http://localhost:8000/installation-guide`
+- **About Us:** `http://localhost:8000/about`
+- **Contact & Support:** `http://localhost:8000/contact`
+- **Privacy Policy:** `http://localhost:8000/privacy-policy`
+- **Terms & Conditions:** `http://localhost:8000/terms`
+- **Favicon & Web Manifest:** `http://localhost:8000/favicon.ico` & `/static/site.webmanifest`
+- **Social Preview Image:** `http://localhost:8000/static/og-preview.png`
+- **Robots & Sitemap:** `http://localhost:8000/robots.txt` & `/sitemap.xml`
+
+### Private Owner Portal URLs:
 - **Owner Login:** `http://localhost:8000/owner/login`
 - **Owner Dashboard:** `http://localhost:8000/owner/dashboard`
-- **Backend Health Probe:** `http://localhost:8000/api/v1/health`
-- **Privacy Policy:** `http://localhost:8000/privacy-policy`
-- **Terms of Use:** `http://localhost:8000/terms`
+- **Device Management:** `http://localhost:8000/owner/devices`
+- **Activation Codes:** `http://localhost:8000/owner/activation-codes`
+- **Release Management:** `http://localhost:8000/owner/releases`
+- **Download History:** `http://localhost:8000/owner/download-history`
+- **Security Audit Logs:** `http://localhost:8000/owner/security-logs`
+- **Account Settings:** `http://localhost:8000/owner/settings`
 
 ### Production Cloud Deployment URLs (Upon Render / Neon Activation):
 - **Cloud Backend & Public Site:** `https://bj-jewellers.onrender.com/`
