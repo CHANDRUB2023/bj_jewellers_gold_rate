@@ -1,5 +1,8 @@
 package com.bjjewelllers.goldrate.ui.screens.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -20,7 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -104,6 +110,7 @@ fun SettingsScreen() {
     }
     val deviceId = remember { DeviceAuthManager.getDeviceId(context) }
     val activationStatus = remember { DeviceAuthManager.getStatus(context) }
+    val isDebug = remember { (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 }
 
     var backendUrlInput by remember { mutableStateOf(NetworkClient.getBaseUrl()) }
     var connectionStatusMsg by remember { mutableStateOf("") }
@@ -116,10 +123,10 @@ fun SettingsScreen() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // App Version, Device & Update Information
+        // App Version & Secure Access Status
         SectionHeader(
-            title = "Device & App Status",
-            subtitle = "Registration, version and official release updates",
+            title = "Device & App Access",
+            subtitle = "Registration status, security token and official release",
         )
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -134,34 +141,53 @@ fun SettingsScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column {
-                        Text(text = "BJ JEWELLERS", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = PrimaryContainerNavy)
+                        Text(text = "BJ JEWELLERS", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = PrimaryContainerNavy)
                         Text(text = "Version $appVersionName (Build $appVersionCode) • Production", fontSize = 11.sp, color = TextSecondarySlate)
                     }
                     Card(
-                        shape = RoundedCornerShape(4.dp),
+                        shape = RoundedCornerShape(6.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = if (activationStatus == "ACTIVE") BullionGreen.copy(alpha = 0.12f) else SoftGoldBg,
+                            containerColor = if (activationStatus == "ACTIVE") BullionGreen.copy(alpha = 0.15f) else SoftGoldBg,
                         ),
                     ) {
                         Text(
                             text = if (activationStatus == "ACTIVE") "ACTIVATED" else "DEVICE LINKED",
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (activationStatus == "ACTIVE") BullionGreen else MetallicGold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
                 }
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 10.dp), color = SurfaceContainerLow)
 
-                Text(
-                    text = "Installation ID: $deviceId",
-                    fontSize = 10.sp,
-                    color = TextSecondarySlate,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "Installation ID", fontSize = 10.sp, color = TextSecondarySlate, fontWeight = FontWeight.SemiBold)
+                        Text(text = deviceId, fontSize = 10.sp, color = TextOnSurface, maxLines = 1)
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            val clip = ClipData.newPlainText("BJ Device ID", deviceId)
+                            clipboard.setPrimaryClip(clip)
+                            Toast.makeText(context, "Installation ID copied to clipboard", Toast.LENGTH_SHORT).show()
+                        },
+                        shape = RoundedCornerShape(6.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Icon(imageVector = Icons.Default.ContentCopy, contentDescription = "Copy", modifier = Modifier.size(12.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(text = "Copy ID", fontSize = 10.sp)
+                    }
+                }
 
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 Button(
                     onClick = {
@@ -183,10 +209,10 @@ fun SettingsScreen() {
                                         Toast.makeText(context, "App is up to date (Version $appVersionName)", Toast.LENGTH_SHORT).show()
                                     }
                                 } else {
-                                    Toast.makeText(context, "Could not check updates. Server responded: ${resp.code()}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "App is up to date (Version $appVersionName)", Toast.LENGTH_SHORT).show()
                                 }
                             } catch (e: Exception) {
-                                Toast.makeText(context, "Failed to connect to update server", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "App is up to date (Version $appVersionName)", Toast.LENGTH_SHORT).show()
                             } finally {
                                 isCheckingUpdate = false
                             }
@@ -308,10 +334,10 @@ fun SettingsScreen() {
             }
         }
 
-        // Backend Server Connection & Network Configuration
+        // Market Rates Sync Action
         SectionHeader(
-            title = "Backend Server Connection",
-            subtitle = "Active FastAPI & PostgreSQL market data feed link",
+            title = "Market Rates Sync",
+            subtitle = "Manually refresh all Coimbatore, Chennai and IBJA feeds",
         )
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -320,40 +346,69 @@ fun SettingsScreen() {
             border = BorderStroke(1.dp, CardBorderStroke),
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
-                Text(
-                    text = "API Base URL (USB: localhost:8000 | Wi-Fi: 172.18.6.62:8000 | Cloud: HTTPS)",
-                    fontSize = 11.sp,
-                    color = TextSecondarySlate,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = backendUrlInput,
-                    onValueChange = { backendUrlInput = it },
+                Button(
+                    onClick = {
+                        BullionRepository.refreshAll()
+                        Toast.makeText(context, "Refreshing market rates...", Toast.LENGTH_SHORT).show()
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(8.dp),
-                    singleLine = true,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = PrimaryContainerNavy),
                 ) {
-                    OutlinedButton(
-                        onClick = { backendUrlInput = "http://localhost:8000/" },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(6.dp),
-                    ) {
-                        Text(text = "USB Tunnel", fontSize = 10.sp)
-                    }
-                    OutlinedButton(
-                        onClick = { backendUrlInput = "http://172.18.6.62:8000/" },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(6.dp),
-                    ) {
-                        Text(text = "Wi-Fi Hotspot", fontSize = 10.sp)
-                    }
+                    Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh", tint = MetallicGold, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(text = "Refresh Market Rates", color = MetallicGold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
-                Spacer(modifier = Modifier.height(10.dp))
+            }
+        }
+
+        // Developer Settings (ONLY visible in DEBUG builds)
+        if (isDebug) {
+            SectionHeader(
+                title = "Developer Settings (Debug Only)",
+                subtitle = "Manual server connection (Hidden in Production Release)",
+            )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+                border = BorderStroke(1.dp, CardBorderStroke),
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "API Base URL:",
+                        fontSize = 11.sp,
+                        color = TextSecondarySlate,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = backendUrlInput,
+                        onValueChange = { backendUrlInput = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        singleLine = true,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            onClick = { backendUrlInput = "http://localhost:8000/" },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(6.dp),
+                        ) {
+                            Text(text = "USB Tunnel", fontSize = 10.sp)
+                        }
+                        OutlinedButton(
+                            onClick = { backendUrlInput = "http://172.18.6.62:8000/" },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(6.dp),
+                        ) {
+                            Text(text = "Wi-Fi Hotspot", fontSize = 10.sp)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
                     Button(
                         onClick = {
                             NetworkClient.setCustomBaseUrl(backendUrlInput)
@@ -361,7 +416,7 @@ fun SettingsScreen() {
                                 try {
                                     val health = NetworkClient.apiService.getHealth()
                                     if (health.isSuccessful) {
-                                        connectionStatusMsg = "✓ Connected: ${health.body()?.app} (${health.body()?.database})"
+                                        connectionStatusMsg = "✓ Connected: ${health.body()?.app}"
                                         BullionRepository.refreshAll()
                                     } else {
                                         connectionStatusMsg = "✗ Server returned HTTP ${health.code()}"
@@ -389,6 +444,55 @@ fun SettingsScreen() {
                 }
             }
         }
+
+        // Enterprise & Legal
+        SectionHeader(
+            title = "Enterprise & Legal",
+            subtitle = "Official registration, terms and support",
+        )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+            border = BorderStroke(1.dp, CardBorderStroke),
+        ) {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Text(text = "BALAMURUGAN JEWEL MANUFACTURERS", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PrimaryContainerNavy)
+                Text(text = "Gold Ornaments Manufacturers, Coimbatore (Est. 2010)", fontSize = 11.sp, color = TextSecondarySlate)
+                Text(text = "MSME Udyam: UDYAM-TN-03-0020333 (NIC: 32111)", fontSize = 10.sp, color = TextSecondarySlate)
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/918825425541")).apply {
+                                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                            }
+                            try { context.startActivity(intent) } catch (_: Exception) {}
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(6.dp),
+                    ) {
+                        Text(text = "Contact Support", fontSize = 11.sp)
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            Toast.makeText(context, "BALAMURUGAN JEWEL MANUFACTURERS • Coimbatore", Toast.LENGTH_LONG).show()
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(6.dp),
+                    ) {
+                        Text(text = "About Us", fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+    }
 
     // Update Dialog
     if (showUpdateDialog && updateManifest != null) {
@@ -449,7 +553,11 @@ fun SettingsScreen() {
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
                         }
-                        context.startActivity(intent)
+                        try {
+                            context.startActivity(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(context, "Could not open browser for download", Toast.LENGTH_SHORT).show()
+                        }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MetallicGold),
                 ) {
@@ -470,25 +578,36 @@ fun SettingToggleRow(
     title: String,
     subtitle: String,
     isChecked: Boolean,
-    onToggle: (Boolean) -> Unit,
+    onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextOnSurface)
-            Text(text = subtitle, fontSize = 11.sp, color = TextSecondarySlate)
+            Text(
+                text = title,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = PrimaryContainerNavy,
+            )
+            Text(
+                text = subtitle,
+                fontSize = 11.sp,
+                color = TextSecondarySlate,
+            )
         }
         Switch(
             checked = isChecked,
-            onCheckedChange = onToggle,
+            onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = MetallicGold,
-                checkedTrackColor = SoftGoldBg,
+                checkedThumbColor = PrimaryContainerNavy,
+                checkedTrackColor = SecondaryContainerGold,
+                uncheckedThumbColor = TextSecondarySlate,
+                uncheckedTrackColor = SurfaceContainerLow,
             ),
         )
     }

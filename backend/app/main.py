@@ -75,6 +75,14 @@ async def global_exception_handler(request, exc):
         content={"detail": "An internal server error occurred. Please contact BJ JEWELLERS administration."}
     )
 
+# Mount static directory for public website screenshots, icons, and assets
+from fastapi.staticfiles import StaticFiles
+import os
+
+static_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static")
+if os.path.exists(static_dir):
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
 # Register routes
 app.include_router(public_site.router)
 app.include_router(device_auth.router)
