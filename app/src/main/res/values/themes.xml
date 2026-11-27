@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme using Android SplashScreen API -->
+    <style name="Theme.App.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/primary_navy</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_bj_monogram</item>
+        <item name="postSplashScreenTheme">@style/Theme.BjJewellers</item>
+    </style>
+
+    <style name="Theme.BjJewellers" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@color/primary_navy</item>
+        <item name="android:navigationBarColor">@color/primary_navy</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

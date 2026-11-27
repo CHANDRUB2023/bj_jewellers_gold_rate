@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary_navy">#14263B</color>
+    <color name="primary_container_navy">#14263B</color>
+    <color name="on_primary_navy">#FFFFFF</color>
+    <color name="metallic_gold">#D4AF37</color>
+    <color name="champagne_gold">#C9A45C</color>
+    <color name="secondary_container_gold">#E5C378</color>
+    <color name="white">#FFFFFF</color>
+</resources>

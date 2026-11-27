@@ -1,0 +1,1 @@
+# BJ JEWELLERS app package

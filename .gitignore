@@ -1,0 +1,48 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Android keystores and signing secrets
+*.jks
+*.keystore
+*.key
+*.pem
+*.p12
+signing/
+secrets/
+
+# Build artifacts
+*.apk
+*.aab
+app/build/
+**/build/
+
+# Backups and logs
+backups/
+*.log
+
+# Python backend ignores
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/venv/
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+backend/*.db
+backend/*.sqlite3
+.pytest_cache/
