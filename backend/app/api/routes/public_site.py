@@ -331,7 +331,7 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
       flex-shrink: 0;
     }}
 
-    /* Hero Mockup Showcase */
+    /* Hero Mockup Showcase (Single Clean Smartphone) */
     .mockup-wrapper {{
       position: relative;
       display: flex;
@@ -347,38 +347,35 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
       pointer-events: none;
       filter: blur(30px);
     }}
-    .phones-duo {{
+    .hero-phone-single {{
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      z-index: 2;
     }}
     .phone-frame {{
-      width: 240px;
-      aspect-ratio: 1084 / 2412;
+      width: 290px;
+      max-width: 85vw;
+      aspect-ratio: 719 / 1600;
       background: #070D19;
-      border-radius: 36px;
-      border: 7px solid #1E2D45;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(201, 164, 92, 0.22);
+      border-radius: 40px;
+      border: 8px solid #1E2D45;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px rgba(255, 208, 120, 0.22);
       overflow: hidden;
       position: relative;
       display: flex;
       flex-direction: column;
+      transition: transform 0.3s ease;
     }}
-    .phone-frame.tilted-left {{
-      transform: rotate(-3deg) translateY(-8px);
-      z-index: 2;
-    }}
-    .phone-frame.tilted-right {{
-      transform: rotate(3deg) translateY(8px);
-      z-index: 1;
+    .phone-frame:hover {{
+      transform: translateY(-4px);
     }}
     .phone-notch {{
-      width: 64px;
+      width: 72px;
       height: 12px;
       background: #1E2D45;
-      border-radius: 0 0 8px 8px;
+      border-radius: 0 0 10px 10px;
       position: absolute;
       top: 0;
       left: 50%;
@@ -389,7 +386,7 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
       width: 100%;
       height: 100%;
       object-fit: contain;
-      object-position: center;
+      object-position: top center;
       background: #0B1728;
       display: block;
     }}
@@ -545,61 +542,6 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
       font-size: 11.5px;
       color: var(--accent-green);
       font-weight: 600;
-    }}
-
-    /* 6 Screenshots Showcase */
-    .screenshots-grid {{
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-      margin-top: 32px;
-    }}
-    .screenshot-card {{
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 20px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: transform 0.2s, border-color 0.2s;
-    }}
-    .screenshot-card:hover {{
-      transform: translateY(-6px);
-      border-color: var(--gold-secondary);
-    }}
-    .mockup-item {{
-      width: 100%;
-      max-width: 280px;
-      aspect-ratio: 1084 / 2412;
-      background: #070D19;
-      border-radius: 26px;
-      border: 6px solid #1E2D45;
-      overflow: hidden;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }}
-    .mockup-item img {{
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: center;
-      display: block;
-    }}
-    .screenshot-label {{
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--gold-primary);
-      text-align: center;
-      margin-bottom: 4px;
-    }}
-    .screenshot-sub {{
-      font-size: 12px;
-      color: var(--text-secondary);
-      text-align: center;
     }}
 
     /* 3-Column Info Cards */
@@ -771,6 +713,67 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
       color: var(--gold-primary);
     }}
 
+    /* Header Actions & Mobile Navigation */
+    .nav-actions {{
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }}
+    .hamburger-btn {{
+      display: none;
+      background: rgba(255, 208, 120, 0.08);
+      border: 1.5px solid rgba(255, 208, 120, 0.35);
+      border-radius: 8px;
+      padding: 9px 12px;
+      cursor: pointer;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+    }}
+    .hamburger-btn:hover {{
+      background: rgba(255, 208, 120, 0.16);
+      border-color: var(--gold-primary);
+    }}
+    .hamburger-bar {{
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--gold-primary);
+      border-radius: 2px;
+    }}
+    .mobile-nav-drawer {{
+      display: none;
+      background: rgba(11, 23, 40, 0.98);
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.3);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      padding: 20px 24px 28px;
+    }}
+    .mobile-nav-drawer.open {{
+      display: block;
+    }}
+    .mobile-nav-links {{
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }}
+    .mobile-nav-links a {{
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 600;
+      display: block;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: color 0.2s;
+    }}
+    .mobile-nav-links a:hover {{
+      color: var(--gold-primary);
+    }}
+
     /* Responsive */
     @media (max-width: 1024px) {{
       .hero-grid {{ grid-template-columns: 1fr; text-align: center; }}
@@ -780,18 +783,19 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
       .features-grid {{ grid-template-columns: repeat(2, 1fr); }}
       .download-banner {{ grid-template-columns: 1fr; text-align: center; }}
       .banner-meta-grid {{ justify-content: center; }}
-      .screenshots-grid {{ grid-template-columns: repeat(2, 1fr); }}
       .info-triplet {{ grid-template-columns: 1fr; }}
       .footer-grid {{ grid-template-columns: 1fr 1fr; }}
     }}
-    @media (max-width: 640px) {{
+    @media (max-width: 900px) {{
       .nav-links {{ display: none; }}
-      .hero-headline {{ font-size: 38px; }}
-      .hero-subheadline {{ font-size: 24px; }}
+      .hamburger-btn {{ display: flex; }}
+      .nav-actions .btn-gold {{ display: none; }}
+    }}
+    @media (max-width: 640px) {{
+      .hero-headline {{ font-size: 36px; }}
+      .hero-subheadline {{ font-size: 22px; }}
       .features-grid {{ grid-template-columns: 1fr; }}
-      .screenshots-grid {{ grid-template-columns: 1fr; }}
-      .phones-duo {{ flex-direction: column; gap: 24px; }}
-      .phone-frame.tilted-left, .phone-frame.tilted-right {{ transform: none; }}
+      .phone-frame {{ width: 260px; }}
       .footer-grid {{ grid-template-columns: 1fr; }}
       .footer-bottom {{ flex-direction: column; gap: 12px; text-align: center; }}
     }}
@@ -812,20 +816,45 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
         </div>
       </a>
 
+      <!-- Desktop Navigation Links -->
       <ul class="nav-links">
-        <li><a href="#" class="active">Home</a></li>
+        <li><a href="/" class="active">Home</a></li>
         <li><a href="#features">Features</a></li>
         <li><a href="#download">Download</a></li>
-        <li><a href="#screenshots">Screenshots</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#faq">FAQ</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
 
-      <div>
+      <div class="nav-actions">
         <a href="{download_apk_url}" class="btn-gold">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.551 0 .9993.4482.9993.9993s-.4483.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993s-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.411 13.8566 8 12 8s-3.5902.411-5.1368.9507L4.8409 5.4477a.416.416 0 00-.5676-.1521.416.416 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.1185-9.4396"/></svg>
           Download App
+        </a>
+
+        <!-- Hamburger button for mobile/tablet -->
+        <button class="hamburger-btn" id="mobileMenuBtn" aria-label="Toggle Navigation Menu" onclick="toggleMobileNav()">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Slide-Down Drawer -->
+    <div class="mobile-nav-drawer" id="mobileNavDrawer">
+      <ul class="mobile-nav-links">
+        <li><a href="/" onclick="toggleMobileNav()">Home</a></li>
+        <li><a href="#features" onclick="toggleMobileNav()">Features</a></li>
+        <li><a href="#download" onclick="toggleMobileNav()">Download APK</a></li>
+        <li><a href="#about" onclick="toggleMobileNav()">About Enterprise</a></li>
+        <li><a href="#faq" onclick="toggleMobileNav()">FAQ</a></li>
+        <li><a href="#contact" onclick="toggleMobileNav()">Contact Support</a></li>
+      </ul>
+      <div style="margin-top:12px;">
+        <a href="{download_apk_url}" class="btn-gold" style="width:100%; justify-content:center;" onclick="toggleMobileNav()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.551 0 .9993.4482.9993.9993s-.4483.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993s-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.411 13.8566 8 12 8s-3.5902.411-5.1368.9507L4.8409 5.4477a.416.416 0 00-.5676-.1521.416.416 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.1185-9.4396"/></svg>
+          Download Android App
         </a>
       </div>
     </div>
@@ -872,17 +901,13 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
           </div>
         </div>
 
-        <!-- Hero Phone Mockups Duo -->
+        <!-- Hero Phone Mockup (Single Clean Smartphone) -->
         <div class="mockup-wrapper">
           <div class="glow-ribbon"></div>
-          <div class="phones-duo">
-            <div class="phone-frame tilted-left">
+          <div class="hero-phone-single">
+            <div class="phone-frame">
               <div class="phone-notch"></div>
-              <img src="/static/screenshots/screen_live_rates.png" alt="Live Rates Screen" class="phone-screen">
-            </div>
-            <div class="phone-frame tilted-right">
-              <div class="phone-notch"></div>
-              <img src="/static/screenshots/screen_charts.png" alt="Historical Charts Screen" class="phone-screen">
+              <img src="/static/screenshots/hero_live_rates.png" alt="BJ JEWELLERS Live Rates" class="phone-screen">
             </div>
           </div>
         </div>
@@ -990,71 +1015,6 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
         <div class="verified-badge">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 11 12 14 22 4"/></svg>
           Verified & Production Signed
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Complete 6 Application Screenshots Showcase -->
-  <section class="section-container" id="screenshots">
-    <div class="container">
-      <div class="section-header-center">
-        <h2 class="section-title">Application Screenshots</h2>
-      </div>
-
-      <div class="screenshots-grid">
-        <!-- 1. Live Rates -->
-        <div class="screenshot-card">
-          <div class="mockup-item">
-            <img src="/static/screenshots/screen_live_rates.png" alt="Live Rates Dashboard">
-          </div>
-          <div class="screenshot-label">Live Rates Dashboard</div>
-          <div class="screenshot-sub">CJA Coimbatore, MJDTA Chennai & IBJA Benchmarks</div>
-        </div>
-
-        <!-- 2. Historical Charts -->
-        <div class="screenshot-card">
-          <div class="mockup-item">
-            <img src="/static/screenshots/screen_charts.png" alt="Historical Gold Charts">
-          </div>
-          <div class="screenshot-label">Historical Line Charts</div>
-          <div class="screenshot-sub">Interactive 1D, 7D, 1M, 3M, 6M, 1Y Horizons</div>
-        </div>
-
-        <!-- 3. AI Market Outlook -->
-        <div class="screenshot-card">
-          <div class="mockup-item">
-            <img src="/static/screenshots/screen_ai_outlook.png" alt="AI Market Outlook">
-          </div>
-          <div class="screenshot-label">AI Market Outlook</div>
-          <div class="screenshot-sub">Next 24H & 7D Trend Analysis & Range Forecast</div>
-        </div>
-
-        <!-- 4. Offline Calculator -->
-        <div class="screenshot-card">
-          <div class="mockup-item">
-            <img src="/static/screenshots/screen_calculator.png" alt="Offline Calculator">
-          </div>
-          <div class="screenshot-label">Offline Trade Calculator</div>
-          <div class="screenshot-sub">Standard Mathematics, Weights & Purity Tools</div>
-        </div>
-
-        <!-- 5. Enterprise Profile -->
-        <div class="screenshot-card">
-          <div class="mockup-item">
-            <img src="/static/screenshots/screen_contact.png" alt="Contact & Enterprise Profile">
-          </div>
-          <div class="screenshot-label">Contact & Profile</div>
-          <div class="screenshot-sub">MSME Udyam Credentials & Direct WhatsApp</div>
-        </div>
-
-        <!-- 6. Clean Settings Screen -->
-        <div class="screenshot-card">
-          <div class="mockup-item">
-            <img src="/static/screenshots/screen_settings.png" alt="Clean Settings Screen">
-          </div>
-          <div class="screenshot-label">Clean Settings</div>
-          <div class="screenshot-sub">Automatic Connection & Asymmetric Updates</div>
         </div>
       </div>
     </div>
@@ -1290,6 +1250,12 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
       const item = el.parentElement;
       item.classList.toggle('active');
     }}
+    function toggleMobileNav() {{
+      const drawer = document.getElementById('mobileNavDrawer');
+      if (drawer) {{
+        drawer.classList.toggle('open');
+      }}
+    }}
   </script>
 
 </body>
@@ -1310,7 +1276,6 @@ PAGE_TITLES = {
 @router.get("/", response_class=HTMLResponse)
 @router.get("/download", response_class=HTMLResponse)
 @router.get("/features", response_class=HTMLResponse)
-@router.get("/screenshots", response_class=HTMLResponse)
 @router.get("/installation-guide", response_class=HTMLResponse)
 @router.get("/guide", response_class=HTMLResponse)
 @router.get("/about", response_class=HTMLResponse)
@@ -1326,6 +1291,10 @@ async def public_landing_page(request: Request, db: Session = Depends(get_db)):
         .first()
     )
     return HTMLResponse(content=get_public_html(request, latest_release, page_title=title))
+
+@router.get("/screenshots")
+async def screenshots_legacy_redirect():
+    return RedirectResponse(url="/", status_code=301)
 
 @router.get("/privacy-policy", response_class=HTMLResponse)
 async def privacy_policy_page():
