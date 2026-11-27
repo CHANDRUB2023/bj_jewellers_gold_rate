@@ -16,7 +16,7 @@ The BJ JEWELLERS application uses hardware-bound, one-time device activation to 
 
 ### Step 1: Locate Your Device Installation ID
 1. When you first launch the app, locate the card titled **YOUR DEVICE INSTALLATION ID**:
-   Example: `BJ-DEV-2CF7D3566D26`
+   Example: `BJ-DEV-XXXXXXXXXXXX`
 2. Tap the **Copy** icon next to your ID to copy it to your clipboard.
 
 ### Step 2: Request Your Single-Use Activation Code
@@ -24,7 +24,7 @@ The BJ JEWELLERS application uses hardware-bound, one-time device activation to 
    - **WhatsApp / Phone**: +91 88254 25541 / +91 99949 11233
    - **Enterprise**: BALAMURUGAN JEWEL MANUFACTURERS, Coimbatore
 2. The administration will issue a single-use code formatted as:
-   `BJ-XXXX-XXXX` (e.g., `BJ-ALDH-JGGV`)
+   `BJ-XXXX-XXXX` (e.g., `BJ-ABCD-EFGH`)
 
 ### Step 3: Enter and Activate
 1. Paste or type the 12-character code into the **Activation Code** box.

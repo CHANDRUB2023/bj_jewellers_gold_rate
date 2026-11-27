@@ -38,6 +38,7 @@ data class MarketItemDto(
     @SerializedName("low") val low: Double = 0.0,
     @SerializedName("last_updated") val lastUpdated: String = "",
     @SerializedName("is_indicative") val isIndicative: Boolean = false,
+    @SerializedName("is_stale") val isStale: Boolean = false,
     @SerializedName("provider") val provider: String = "",
 )
 
@@ -305,6 +306,8 @@ data class ActivateDeviceRequestDto(
     @SerializedName("device_id") val deviceId: String,
     @SerializedName("activation_code") val activationCode: String,
     @SerializedName("public_key") val publicKey: String? = null,
+    @SerializedName("pop_signature") val popSignature: String? = null,
+    @SerializedName("timestamp") val timestamp: Long? = null,
     @SerializedName("app_version") val appVersion: String? = null,
     @SerializedName("android_version") val androidVersion: String? = null,
 )

@@ -104,6 +104,7 @@ fun HomeDashboardScreen(
 
     val isConnected by BullionRepository.isBackendConnectedFlow.collectAsState()
     val lastUpdated by BullionRepository.lastUpdatedTimeFlow.collectAsState()
+    val isFreshMarket = isConnected && (rates.any { it.isLive } || globals.any { it.isLive })
 
     val gold24k = rates.find { it.title.contains("24K") } ?: rates.getOrNull(0) ?: BullionRepository.getHomeGoldRates()[0]
     val gold22k = rates.find { it.title.contains("22K") } ?: rates.getOrNull(1) ?: BullionRepository.getHomeGoldRates()[1]
@@ -189,20 +190,32 @@ fun HomeDashboardScreen(
                         }
                     }
 
+                    val isFreshMarket = isConnected && (rates.any { it.isLive } || globals.any { it.isLive })
+                    val statusDotColor = when {
+                        !isConnected -> MarketRed
+                        isFreshMarket -> BullionGreen
+                        else -> Color(0xFFF59E0B) // Amber for stale / delayed provider data
+                    }
+                    val statusLabel = when {
+                        !isConnected -> "OFFLINE"
+                        isFreshMarket -> "LIVE"
+                        else -> "STALE"
+                    }
+
                     Column(horizontalAlignment = Alignment.End) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(if (isConnected) BullionGreen else MarketRed),
+                                    .background(statusDotColor),
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = if (isConnected) "CONNECTED" else "OFFLINE",
+                                text = statusLabel,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isConnected) BullionGreen else MarketRed,
+                                color = statusDotColor,
                             )
                         }
                         Text(
@@ -269,6 +282,7 @@ fun HomeDashboardScreen(
             DashboardFooter(
                 lastUpdated = lastUpdated,
                 isConnected = isConnected,
+                isFresh = isFreshMarket,
             )
 
             Spacer(modifier = Modifier.height(70.dp)) // Padding for FAB
@@ -1213,6 +1227,7 @@ private fun AiMarketOutlookSummaryCard(
 private fun DashboardFooter(
     lastUpdated: String,
     isConnected: Boolean,
+    isFresh: Boolean,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -1233,7 +1248,7 @@ private fun DashboardFooter(
                 Icon(
                     imageVector = Icons.Default.Sync,
                     contentDescription = null,
-                    tint = if (isConnected) BullionGreen else MarketRed,
+                    tint = if (isConnected) (if (isFresh) BullionGreen else Color(0xFFF59E0B)) else MarketRed,
                     modifier = Modifier.size(14.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
@@ -1252,15 +1267,31 @@ private fun DashboardFooter(
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(2.dp))
+            val footerBadgeText = when {
+                !isConnected -> "● OFFLINE / CACHED MARKET DATA"
+                isFresh -> "● LIVE FRESH MARKET DATA"
+                else -> "● STALE / DELAYED BENCHMARK RATES"
+            }
+            val footerBadgeBg = when {
+                !isConnected -> MarketRed.copy(alpha = 0.12f)
+                isFresh -> BullionGreen.copy(alpha = 0.12f)
+                else -> Color(0xFFF59E0B).copy(alpha = 0.15f)
+            }
+            val footerBadgeColor = when {
+                !isConnected -> MarketRed
+                isFresh -> BullionGreen
+                else -> Color(0xFFF59E0B)
+            }
+
             Surface(
-                color = if (isConnected) BullionGreen.copy(alpha = 0.12f) else MarketRed.copy(alpha = 0.12f),
+                color = footerBadgeBg,
                 shape = RoundedCornerShape(4.dp),
             ) {
                 Text(
-                    text = if (isConnected) "● LIVE FRESH MARKET DATA" else "● DELAYED / CACHED MARKET DATA",
+                    text = footerBadgeText,
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
-                    color = if (isConnected) BullionGreen else MarketRed,
+                    color = footerBadgeColor,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                 )
             }

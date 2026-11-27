@@ -363,7 +363,7 @@ object BullionRepository {
                                     highInr = dto.high,
                                     lowInr = dto.low,
                                     lastUpdated = updatedFormatted,
-                                    isLive = true,
+                                    isLive = !dto.isStale && !dto.isIndicative,
                                     deltaDirection = direction,
                                     lastPriceChangeEpoch = if (direction != PriceDeltaDirection.FLAT) now else (oldMatch?.lastPriceChangeEpoch ?: 0L),
                                 )
@@ -388,7 +388,7 @@ object BullionRepository {
                                     lowUsd = dto.low,
                                     isUp = dto.isUp,
                                     lastUpdated = updatedFormatted,
-                                    isLive = true,
+                                    isLive = !dto.isStale && !dto.isIndicative,
                                 )
                             )
                         }

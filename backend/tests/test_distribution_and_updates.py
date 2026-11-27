@@ -78,7 +78,7 @@ def test_app_update_check_and_manifest_signature():
     assert "latest_version_code" in manifest
     assert manifest["latest_version_code"] >= 1
 
-    # Verify HMAC signature
+    # Verify Asymmetric RSA-SHA256 signature
     sig = manifest["manifest_signature"]
     payload = {
         "package_name": "com.bjjewelllers.goldrate",
@@ -90,13 +90,8 @@ def test_app_update_check_and_manifest_signature():
         "min_supported_version": 1,
         "is_critical": manifest["is_critical"],
     }
-    canonical = json.dumps(payload, sort_keys=True, separators=(',', ':'))
-    expected_sig = hmac.new(
-        settings.UPDATE_MANIFEST_SECRET.encode('utf-8'),
-        canonical.encode('utf-8'),
-        hashlib.sha256,
-    ).hexdigest()
-    assert sig == expected_sig
+    is_valid_sig = AppUpdateService.verify_manifest_signature(payload, sig)
+    assert is_valid_sig is True
 
 def test_app_update_detection_logic():
     db = SessionLocal()

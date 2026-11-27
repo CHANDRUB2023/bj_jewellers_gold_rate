@@ -1,10 +1,13 @@
-import hmac
-import hashlib
+import os
+import base64
 import json
 from datetime import datetime, timezone
 from typing import Optional, Dict, Any
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
+
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives import hashes, serialization
 
 from app.core.config import settings
 from app.core.logging import logger
@@ -13,14 +16,68 @@ from app.db.models import AppRelease
 class AppUpdateService:
 
     @staticmethod
-    def sign_manifest(manifest_data: Dict[str, Any]) -> str:
-        # Canonical JSON string for deterministic signature
+    def _get_private_key():
+        # Check standard storage paths
+        priv_path = os.path.join(settings.STORAGE_DIR, "keys", "update_signing_private_key.pem")
+        if not os.path.exists(priv_path):
+            priv_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "storage", "keys", "update_signing_private_key.pem")
+        if not os.path.exists(priv_path):
+            # Generate on the fly if missing
+            keys_dir = os.path.dirname(priv_path)
+            os.makedirs(keys_dir, exist_ok=True)
+            new_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+            with open(priv_path, "wb") as f:
+                f.write(new_key.private_bytes(
+                    encoding=serialization.Encoding.PEM,
+                    format=serialization.PrivateFormat.PKCS8,
+                    encryption_algorithm=serialization.NoEncryption(),
+                ))
+            pub_path = os.path.join(keys_dir, "update_signing_public_key.pem")
+            with open(pub_path, "wb") as f:
+                f.write(new_key.public_key().public_bytes(
+                    encoding=serialization.Encoding.PEM,
+                    format=serialization.PublicFormat.SubjectPublicKeyInfo,
+                ))
+            return new_key
+
+        with open(priv_path, "rb") as f:
+            return serialization.load_pem_private_key(f.read(), password=None)
+
+    @classmethod
+    def sign_manifest(cls, manifest_data: Dict[str, Any]) -> str:
+        """Asymmetrically signs the canonical manifest JSON using RSA-2048 with SHA-256 (PKCS#1 v1.5).
+        Returns Base64 encoded signature. Android client verifies this with the embedded public key."""
         canonical = json.dumps(manifest_data, sort_keys=True, separators=(',', ':'))
-        return hmac.new(
-            settings.UPDATE_MANIFEST_SECRET.encode('utf-8'),
+        private_key = cls._get_private_key()
+        signature = private_key.sign(
             canonical.encode('utf-8'),
-            hashlib.sha256,
-        ).hexdigest()
+            padding.PKCS1v15(),
+            hashes.SHA256(),
+        )
+        return base64.b64encode(signature).decode('utf-8')
+
+    @classmethod
+    def verify_manifest_signature(cls, manifest_data: Dict[str, Any], signature_b64: str) -> bool:
+        """Verifies asymmetric RSA-SHA256 signature using the public key."""
+        try:
+            canonical = json.dumps(manifest_data, sort_keys=True, separators=(',', ':'))
+            pub_path = os.path.join(settings.STORAGE_DIR, "keys", "update_signing_public_key.pem")
+            if not os.path.exists(pub_path):
+                pub_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "storage", "keys", "update_signing_public_key.pem")
+            with open(pub_path, "rb") as f:
+                public_key = serialization.load_pem_public_key(f.read())
+
+            sig_bytes = base64.b64decode(signature_b64)
+            public_key.verify(
+                sig_bytes,
+                canonical.encode('utf-8'),
+                padding.PKCS1v15(),
+                hashes.SHA256(),
+            )
+            return True
+        except Exception as e:
+            logger.warning(f"[UPDATE_SERVICE] Manifest signature verification failed: {e}")
+            return False
 
     @classmethod
     def register_release(
@@ -63,7 +120,7 @@ class AppUpdateService:
             existing.is_active = True
             db.commit()
             db.refresh(existing)
-            logger.info(f"[UPDATE_SERVICE] Updated release v{version_name} ({version_code})")
+            logger.info(f"[UPDATE_SERVICE] Updated release v{version_name} ({version_code}) with asymmetric signature")
             return existing
 
         release = AppRelease(
@@ -83,7 +140,7 @@ class AppUpdateService:
         db.commit()
         db.refresh(release)
 
-        logger.info(f"[UPDATE_SERVICE] Registered new release v{version_name} ({version_code}) - SHA256: {apk_sha256[:12]}...")
+        logger.info(f"[UPDATE_SERVICE] Registered release v{version_name} ({version_code}) with asymmetric RSA signature")
         return release
 
     @classmethod

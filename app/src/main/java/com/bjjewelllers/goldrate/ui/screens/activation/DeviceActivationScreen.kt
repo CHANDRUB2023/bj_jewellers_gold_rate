@@ -103,9 +103,18 @@ fun DeviceActivationScreen(
 
         scope.launch {
             try {
+                val pubKey = com.bjjewelllers.goldrate.data.local.DeviceKeyManager.getOrCreateDeviceKeyPair()
+                val ts = System.currentTimeMillis() / 1000
+                val popSig = if (pubKey.isNotBlank()) {
+                    com.bjjewelllers.goldrate.data.local.DeviceKeyManager.signChallenge("$deviceId:$code:$ts")
+                } else null
+
                 val req = ActivateDeviceRequestDto(
                     deviceId = deviceId,
                     activationCode = code,
+                    publicKey = pubKey.ifBlank { null },
+                    popSignature = popSig,
+                    timestamp = ts,
                     appVersion = "1.0.0",
                     androidVersion = android.os.Build.VERSION.RELEASE,
                 )

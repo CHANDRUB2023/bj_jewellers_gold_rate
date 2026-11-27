@@ -22,6 +22,8 @@ keystore/
 keystore.properties
 signing/
 secrets/
+storage/keys/
+backend/storage/keys/
 
 # Build artifacts
 *.apk

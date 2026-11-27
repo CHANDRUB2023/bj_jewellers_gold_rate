@@ -24,9 +24,9 @@ The Owner Portal is a web-based dashboard for managing the private distribution 
 1. Log into the Owner Portal at `/admin/portal`.
 2. In the **Generate Device Activation Code** card:
    - Enter a descriptive label (e.g., `Workshop Bench 4 - Coimbatore` or `Showroom Counter Tablet`).
-   - Select the validity duration (e.g., 7 days, 30 days, or 1 year).
+   - Select the validity duration (e.g., 24 hours, 7 days, up to a strict maximum of 30 days / 720 hours).
    - Click **Generate Activation Code**.
-3. Copy the generated code (e.g., `BJ-ALDH-JGGV`) and send it via WhatsApp or SMS to the recipient.
+3. Copy the generated code (e.g., `BJ-XXXX-XXXX`) and send it via WhatsApp or SMS to the recipient.
 
 ### Task 2: Create a Download Invitation Link for a Partner
 1. In the **Generate Download Invitation** card:

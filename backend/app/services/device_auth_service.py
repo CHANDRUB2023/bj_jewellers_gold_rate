@@ -8,6 +8,9 @@ from typing import Optional, Dict, Any, Tuple
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
+from cryptography.hazmat.primitives.asymmetric import ec
+from cryptography.hazmat.primitives import hashes, serialization
+
 from app.core.config import settings
 from app.core.logging import logger
 from app.db.models import AuthorizedDevice, ActivationCode, SecurityAuditLog, utc_now
@@ -65,14 +68,36 @@ class DeviceAuthService:
             return None
 
     @classmethod
+    def verify_proof_of_possession(cls, public_key_b64: str, data_to_verify: str, signature_b64: str) -> bool:
+        """Verifies cryptographic proof-of-possession signed by Android KeyStore hardware key."""
+        try:
+            pub_key_bytes = base64.b64decode(public_key_b64)
+            public_key = serialization.load_der_public_key(pub_key_bytes)
+            sig_bytes = base64.b64decode(signature_b64)
+
+            public_key.verify(
+                sig_bytes,
+                data_to_verify.encode('utf-8'),
+                ec.ECDSA(hashes.SHA256())
+            )
+            return True
+        except Exception as e:
+            logger.warning(f"[DEVICE_AUTH] Proof-of-possession verification failed: {e}")
+            return False
+
+    @classmethod
     def create_activation_code(cls, db: Session, label: Optional[str] = None, hours_valid: int = 72) -> str:
-        # Cryptographically random format: BJ-XXXX-XXXX
+        """Generates a cryptographically random, single-use activation code.
+        Enforces a strict maximum validity of 720 hours (30 days) to prevent permanent codes."""
+        # Enforce strict maximum validity: minimum 1 hour, maximum 720 hours (30 days)
+        effective_hours = min(max(1, hours_valid), 720)
+
         chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         p1 = "".join(secrets.choice(chars) for _ in range(4))
         p2 = "".join(secrets.choice(chars) for _ in range(4))
         code = f"BJ-{p1}-{p2}"
 
-        expires_at = datetime.now(timezone.utc) + timedelta(hours=hours_valid)
+        expires_at = datetime.now(timezone.utc) + timedelta(hours=effective_hours)
         act_code = ActivationCode(
             code=code,
             device_label=label,
@@ -93,6 +118,9 @@ class DeviceAuthService:
         device_id: str,
         code_str: str,
         public_key: Optional[str] = None,
+        pop_signature: Optional[str] = None,
+        timestamp: Optional[int] = None,
+        device_label: Optional[str] = None,
         app_version: Optional[str] = None,
         android_version: Optional[str] = None,
         ip_address: Optional[str] = None,
@@ -100,7 +128,7 @@ class DeviceAuthService:
         clean_code = code_str.strip().upper()
         now = datetime.now(timezone.utc)
 
-        # 1. Look up code
+        # 1. Look up activation code
         act_code = db.query(ActivationCode).filter(ActivationCode.code == clean_code).first()
         if not act_code:
             cls.log_security_event(db, "ACTIVATION_FAILED", device_id, ip_address, f"Unknown code: {clean_code}")
@@ -114,17 +142,31 @@ class DeviceAuthService:
             cls.log_security_event(db, "ACTIVATION_FAILED", device_id, ip_address, f"Expired code: {clean_code}")
             return False, "Activation code has expired. Please request a new code.", None
 
-        # 2. Mark code used
+        # 2. Verify Android KeyStore Proof of Possession if provided
+        if public_key and pop_signature:
+            # Data signed by device: "device_id:code:timestamp" or "device_id:code"
+            signed_payload = f"{device_id}:{clean_code}:{timestamp}" if timestamp else f"{device_id}:{clean_code}"
+            valid_pop = cls.verify_proof_of_possession(public_key, signed_payload, pop_signature)
+            if not valid_pop:
+                # Also try without timestamp in case of clock difference
+                valid_pop = cls.verify_proof_of_possession(public_key, f"{device_id}:{clean_code}", pop_signature)
+
+            if not valid_pop:
+                cls.log_security_event(db, "POP_VERIFICATION_FAILED", device_id, ip_address, "Hardware proof of possession signature invalid")
+                return False, "Cryptographic proof-of-possession verification failed.", None
+
+        # 3. Mark code used
         act_code.is_used = True
         act_code.used_by_device_id = device_id
         act_code.used_at = now
 
-        # 3. Create or update AuthorizedDevice
+        # 4. Create or reactivate AuthorizedDevice
         device = db.query(AuthorizedDevice).filter(AuthorizedDevice.device_id == device_id).first()
+        is_reactivation = False
         if not device:
             device = AuthorizedDevice(
                 device_id=device_id,
-                device_label=act_code.device_label or f"Device-{device_id[:8]}",
+                device_label=device_label or act_code.device_label or f"Device-{device_id[:8]}",
                 public_key=public_key,
                 status="ACTIVE",
                 app_version=app_version,
@@ -134,9 +176,12 @@ class DeviceAuthService:
             )
             db.add(device)
         else:
+            if device.status == "REVOKED":
+                is_reactivation = True
             device.status = "ACTIVE"
-            device.device_label = act_code.device_label or device.device_label
-            device.public_key = public_key or device.public_key
+            device.device_label = device_label or act_code.device_label or device.device_label
+            if public_key:
+                device.public_key = public_key
             device.app_version = app_version or device.app_version
             device.android_version = android_version or device.android_version
             device.revoked_at = None
@@ -146,7 +191,7 @@ class DeviceAuthService:
         db.commit()
         db.refresh(device)
 
-        # 4. Generate access & refresh tokens
+        # 5. Generate access & refresh tokens
         access_token = cls.generate_token(
             {"sub": device_id, "type": "access", "status": "ACTIVE"},
             settings.JWT_SECRET,
@@ -158,13 +203,14 @@ class DeviceAuthService:
             settings.ACCESS_TOKEN_EXPIRE_MINUTES * 2,
         )
 
-        cls.log_security_event(db, "ACTIVATION_SUCCESS", device_id, ip_address, f"Device activated successfully with code {clean_code}")
+        event_name = "DEVICE_REACTIVATED" if is_reactivation else "ACTIVATION_SUCCESS"
+        cls.log_security_event(db, event_name, device_id, ip_address, f"Device {'reactivated' if is_reactivation else 'activated'} successfully with code {clean_code}")
 
         return True, "Device activated successfully.", {
+            "status": "ACTIVE",
             "access_token": access_token,
             "refresh_token": refresh_token,
             "device_id": device_id,
-            "status": "ACTIVE",
             "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         }
 
@@ -182,14 +228,17 @@ class DeviceAuthService:
         if not device or device.status != "ACTIVE":
             return None
 
-        # Update last seen timestamp
-        device.last_seen_at = datetime.now(timezone.utc)
-        db.commit()
+        # Update last seen
+        try:
+            device.last_seen_at = datetime.now(timezone.utc)
+            db.commit()
+        except Exception:
+            pass
 
         return device
 
     @classmethod
-    def revoke_device(cls, db: Session, device_id: str, reason: str = "Admin revocation") -> bool:
+    def revoke_device(cls, db: Session, device_id: str, reason: str = "Owner revoked access", revoked_by: str = "owner") -> bool:
         device = db.query(AuthorizedDevice).filter(AuthorizedDevice.device_id == device_id).first()
         if not device:
             return False
@@ -199,7 +248,7 @@ class DeviceAuthService:
         device.revocation_reason = reason
         db.commit()
 
-        cls.log_security_event(db, "DEVICE_REVOKED", device_id, None, f"Revoked: {reason}")
+        cls.log_security_event(db, "DEVICE_REVOKED", device_id, None, f"Revoked: {reason} by {revoked_by}")
         logger.warning(f"[DEVICE_AUTH] Revoked device '{device_id}' - Reason: {reason}")
         return True
 
@@ -215,4 +264,4 @@ class DeviceAuthService:
             db.add(log_entry)
             db.commit()
         except Exception as e:
-            logger.error(f"[SECURITY_LOG] Failed to write audit log: {e}")
+            logger.error(f"[SECURITY_AUDIT] Failed to write audit log: {e}")

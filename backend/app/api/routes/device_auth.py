@@ -11,7 +11,10 @@ router = APIRouter(prefix="/api/v1/auth", tags=["Device Authentication"])
 class ActivateDeviceRequest(BaseModel):
     device_id: str = Field(..., min_length=4, max_length=100)
     activation_code: str = Field(..., min_length=4, max_length=32)
+    device_label: Optional[str] = None
     public_key: Optional[str] = None
+    pop_signature: Optional[str] = None
+    timestamp: Optional[int] = None
     app_version: Optional[str] = None
     android_version: Optional[str] = None
 
@@ -26,6 +29,9 @@ async def activate_device(req: ActivateDeviceRequest, request: Request, db: Sess
         device_id=req.device_id,
         code_str=req.activation_code,
         public_key=req.public_key,
+        pop_signature=req.pop_signature,
+        timestamp=req.timestamp,
+        device_label=req.device_label,
         app_version=req.app_version,
         android_version=req.android_version,
         ip_address=ip_addr,

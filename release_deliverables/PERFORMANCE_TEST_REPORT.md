@@ -3,7 +3,7 @@
 **Enterprise**: BALAMURUGAN JEWEL MANUFACTURERS  
 **Application**: BJ JEWELLERS (Android APK)  
 **Evaluation Target**: Release Build `app-release.apk`  
-**Test Platform**: Nothing Phone 2a (`0005534AB000550`), MediaTek Dimensity 7200 Pro, 12GB RAM, Android 14  
+**Test Platform**: Nothing Phone 2a (`[SERIAL_REDACTED]`), MediaTek Dimensity 7200 Pro, 12GB RAM, Android 14  
 **Date**: November 27, 2026  
 **Status**: **EXCEEDS PERFORMANCE CRITERIA**  
 

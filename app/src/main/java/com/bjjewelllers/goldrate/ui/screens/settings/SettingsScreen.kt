@@ -84,8 +84,25 @@ fun SettingsScreen() {
     var updateManifest by remember { mutableStateOf<UpdateManifestDto?>(null) }
     var showUpdateDialog by remember { mutableStateOf(false) }
 
-    val appVersionName = "1.0.0"
-    val appVersionCode = 1
+    val packageInfo = remember {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+    val appVersionName = packageInfo?.versionName ?: "1.0.1"
+    val appVersionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        packageInfo?.longVersionCode?.toInt() ?: 2
+    } else {
+        @Suppress("DEPRECATION")
+        packageInfo?.versionCode ?: 2
+    }
     val deviceId = remember { DeviceAuthManager.getDeviceId(context) }
     val activationStatus = remember { DeviceAuthManager.getStatus(context) }
 
@@ -156,8 +173,13 @@ fun SettingsScreen() {
                                 if (resp.isSuccessful && resp.body() != null) {
                                     val manifest = resp.body()!!
                                     if (manifest.updateAvailable) {
-                                        updateManifest = manifest
-                                        showUpdateDialog = true
+                                        val isValidSig = com.bjjewelllers.goldrate.data.local.UpdateVerifier.verifyManifestSignature(manifest)
+                                        if (isValidSig) {
+                                            updateManifest = manifest
+                                            showUpdateDialog = true
+                                        } else {
+                                            Toast.makeText(context, "Security Alert: Update manifest signature verification failed!", Toast.LENGTH_LONG).show()
+                                        }
                                     } else {
                                         Toast.makeText(context, "App is up to date (Version $appVersionName)", Toast.LENGTH_SHORT).show()
                                     }

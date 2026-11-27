@@ -40,7 +40,7 @@
   - Database schema, SQL injection resilience, path traversal prevention, JWT security, and market normalization verified.
 
 - [x] **G06: Physical Hardware Verification**
-  - Tested on physical device Nothing Phone 2a (`0005534AB000550`), Android 14.
+  - Tested on physical device Nothing Phone 2a (`[SERIAL_REDACTED]`), Android 14.
   - Verified clean launch -> activation -> live rate dashboard -> historical charts -> offline calculator -> enterprise contact -> update checking.
 
 - [x] **G07: Database Backup & Schema Integrity**

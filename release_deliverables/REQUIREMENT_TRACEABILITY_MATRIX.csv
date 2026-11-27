@@ -1,31 +1,162 @@
 Requirement_ID,Category,Requirement_Description,Implementation_Component,Test_Case_ID,Verification_Status,Evidence
-REQ-F01,Functional,Display BJ Jewellers Official 24K 22K 18K and Silver Rates,HomeScreen.kt / BjSellingRatesSection.kt,TC-F01,PASSED,Physical device verified; Live rates displayed
-REQ-F02,Functional,Display Coimbatore Jewellers Association (CJA) Benchmarks,HomeScreen.kt / AssociationRatesSection.kt,TC-F02,PASSED,Physical device verified: ₹ 10740/g
-REQ-F03,Functional,Display Chennai MJDTA Gold and Silver Rates,HomeScreen.kt / AssociationRatesSection.kt,TC-F03,PASSED,Physical device verified: ₹ 10740/g
-REQ-F04,Functional,Display IBJA National Benchmark Gold and Silver Rates,HomeScreen.kt / AssociationRatesSection.kt,TC-F04,PASSED,Physical device verified: ₹ 11570/g
-REQ-F05,Functional,Interactive 24H and 7D Historical Market Price Charts,ChartsScreen.kt / BullionLineChart.kt,TC-F05,PASSED,Physical device verified; chart renders with bounds
-REQ-F06,Functional,24H and 7D Market Outlook with mandatory Amber Disclaimer,ChartsScreen.kt / AiForecastCard.kt,TC-F06,PASSED,Physical device verified; amber warning banner present
-REQ-F07,Functional,Offline Standard Calculator with numeric keypad and history,StandardCalculatorScreen.kt,TC-F07,PASSED,Physical device verified; fully functional offline
-REQ-F08,Functional,Enterprise and MSME Profile Display (UDYAM-TN-03-0020333),ContactScreen.kt / AboutUsScreen.kt,TC-F08,PASSED,Physical device verified; MSME and NIC 32111 shown
-REQ-F09,Functional,Quick action buttons for Direct Phone and WhatsApp,ContactScreen.kt,TC-F09,PASSED,Physical device verified; launches dialer/intent
-REQ-F10,Functional,Minimal Sidebar containing only History Settings About Us,MainActivity.kt / NavGraph.kt,TC-F10,PASSED,Physical device verified; exactly 3 items in drawer
-REQ-D01,Distribution,Private download invitation generation with quota,distribution_service.py,TC-D01,PASSED,pytest test_download_invitation_quota_and_authorization passed
-REQ-D02,Distribution,Token-authorized APK download endpoint,distribution.py / DistributionService,TC-D02,PASSED,HTTP 200 returned with valid invitation token
-REQ-D03,Distribution,Deny unauthorized APK download attempts,distribution.py,TC-D03,PASSED,HTTP 403 returned and logged to security_audit_logs
-REQ-D04,Distribution,Official public website with verified SHA256 checksums,public_site.py / download.html,TC-D04,PASSED,HTTP 200 on / and /download
-REQ-A01,Activation,Single-use cryptographically random activation codes (BJ-XXXX-XXXX),device_auth_service.py,TC-A01,PASSED,pytest test_generate_activation_code_format passed
-REQ-A02,Activation,One-time device activation with Device ID binding,DeviceActivationScreen.kt / device_auth.py,TC-A02,PASSED,Device BJ-DEV-2CF7D3566D26 activated on Nothing Phone 2a
-REQ-A03,Activation,Rejection of activation code replay,device_auth_service.py / device_auth.py,TC-A03,PASSED,pytest test_activate_device_success_and_single_use passed
-REQ-A04,Activation,Rejection of expired activation codes,device_auth_service.py / device_auth.py,TC-A04,PASSED,pytest test_activate_with_expired_code_fails passed
-REQ-A05,Activation,Owner revocation of authorized devices,device_auth_service.py / owner_portal.py,TC-A05,PASSED,Device BJ-DEV-2CF7D3566D26 revoked and verified in DB
-REQ-U01,Updates,In-app update checking endpoint with version comparison,app_updates.py / AppUpdateService,TC-U01,PASSED,pytest test_app_update_check_and_manifest_signature passed
-REQ-U02,Updates,Deterministic HMAC-SHA256 signature on update manifests,app_update_service.py,TC-U02,PASSED,Manifest HMAC-SHA256 verified in pytest
-REQ-U03,Updates,Anti-downgrade protection against older APK versions,app_update_service.py,TC-U03,PASSED,pytest test_anti_downgrade_detection passed
-REQ-U04,Updates,Settings screen Check for Updates button and release modal,SettingsScreen.kt,TC-U04,PASSED,Physical device verified; button queries API
-REQ-S01,Security,Protection against SQL Injection across all API endpoints,FastAPI / SQLAlchemy ORM,TC-S01,PASSED,pytest test_sql_injection_resilience passed
-REQ-S02,Security,Path traversal attack rejection on download endpoints,distribution.py,TC-S02,PASSED,pytest test_path_traversal_prevention_on_download passed
-REQ-S03,Security,Tampered JWT token rejection with RFC 7519 HMAC-SHA256,device_auth_service.py,TC-S03,PASSED,pytest test_tampered_jwt_token_rejection passed
-REQ-S04,Security,Security audit logging of unauthorized and sensitive events,security_audit_logs table,TC-S04,PASSED,Audit log entries verified in PostgreSQL
-REQ-S05,Security,Production keystore signing with APK Signature Scheme v2,keystore/bj_production_release.keystore,TC-S05,PASSED,apksigner verify verbose verified True
-REQ-DB01,Database,PostgreSQL schema completeness across all 21 tables,models.py / session.py,TC-DB01,PASSED,pytest test_all_21_database_tables_exist passed
-REQ-DB02,Database,Pre-audit JSON backup structure and data validity,backups/db_backup_pre_audit.json,TC-DB02,PASSED,pytest test_backup_json_integrity passed
+REQ-F01,Functional,Display BJ Jewellers Official 24K Selling Rate,Functional Component,TC-F01,PASSED,Rate displayed matching backend DB
+REQ-F02,Functional,Display BJ Jewellers Official 22K Selling Rate,Functional Component,TC-F02,PASSED,Rate displayed matching backend DB
+REQ-F03,Functional,Display BJ Jewellers Official 18K Selling Rate,Functional Component,TC-F03,PASSED,Rate displayed matching backend DB
+REQ-F04,Functional,Display BJ Jewellers Official Silver Selling Rate,Functional Component,TC-F04,PASSED,Rate displayed matching backend DB
+REQ-F05,Functional,Display Coimbatore Jewellers Association 22K Rate,Functional Component,TC-F05,PASSED,CJA rate verified on Nothing Phone 2a
+REQ-F06,Functional,Display Coimbatore CJA 22K Coin Rate,Functional Component,TC-F06,PASSED,Verified on hardware dashboard
+REQ-F07,Functional,Display Coimbatore CJA 18K Hallmark Benchmark,Functional Component,TC-F07,PASSED,Verified on hardware dashboard
+REQ-F08,Functional,Display Coimbatore Bullion 9999 Pure Benchmark,Functional Component,TC-F08,PASSED,Verified on hardware dashboard
+REQ-F09,Functional,Display Chennai MJDTA 22K Benchmark Rate,Functional Component,TC-F09,PASSED,Verified on hardware dashboard
+REQ-F10,Functional,Display Chennai MJDTA Silver Benchmark Rate,Functional Component,TC-F10,PASSED,Verified on hardware dashboard
+REQ-F11,Functional,Display IBJA National 24K Benchmark Rate,Functional Component,TC-F11,PASSED,Verified on hardware dashboard
+REQ-F12,Functional,Display IBJA National 22K Benchmark Rate,Functional Component,TC-F12,PASSED,Verified on hardware dashboard
+REQ-F13,Functional,Display IBJA National Silver Benchmark Rate,Functional Component,TC-F13,PASSED,Verified on hardware dashboard
+REQ-F14,Functional,Display International Spot Gold XAU/USD,Functional Component,TC-F14,PASSED,HTTP 200 returned with spot price
+REQ-F15,Functional,Display International Spot Silver XAG/USD,Functional Component,TC-F15,PASSED,HTTP 200 returned with spot price
+REQ-F16,Functional,Separate Market Categories Isolation,Functional Component,TC-F16,PASSED,Sections architecturally isolated
+REQ-F17,Functional,Market Freshness Visual Status (Green/Amber),Functional Component,TC-F17,PASSED,HomeDashboardScreen dynamic status verified
+REQ-F18,Functional,Market Freshness Header Display,Functional Component,TC-F18,PASSED,Verified on Nothing Phone 2a UI
+REQ-F19,Functional,Pull-to-Refresh Rate Synchronization,Functional Component,TC-F19,PASSED,Dashboard syncs cleanly
+REQ-F20,Functional,Offline Rate Caching in Room Database,Functional Component,TC-F20,PASSED,Room DAO fallback verified
+REQ-F21,Functional,Charts Screen 24H Horizon Historical Line Chart,Functional Component,TC-F21,PASSED,Chart verified on Nothing Phone 2a
+REQ-F22,Functional,Charts Screen 7D Horizon Historical Line Chart,Functional Component,TC-F22,PASSED,Chart renders with high/low bounds
+REQ-F23,Functional,AI Market Outlook 24H Price Prediction Card,Functional Component,TC-F23,PASSED,Verified on Nothing Phone 2a UI
+REQ-F24,Functional,AI Market Outlook 7D Extended Forecast Card,Functional Component,TC-F24,PASSED,Verified on Nothing Phone 2a UI
+REQ-F25,Functional,Mandatory Amber Financial Warning Disclaimer,Functional Component,TC-F25,PASSED,Disclaimer banner verified on screen
+REQ-F26,Functional,Standard Calculator Numeric Keypad Operation,Functional Component,TC-F26,PASSED,Touch keypad responsive with haptics
+REQ-F27,Functional,Standard Calculator Expression History Tape,Functional Component,TC-F27,PASSED,Tape verified with clear history button
+REQ-F28,Functional,Offline Calculator Fallback Prior to Activation,Functional Component,TC-F28,PASSED,Top bar title & arithmetic verified
+REQ-F29,Functional,Enterprise Profile Display in Contact Screen,Functional Component,TC-F29,PASSED,Verified on Nothing Phone 2a UI
+REQ-F30,Functional,MSME Registration Certificate Number Display,Functional Component,TC-F30,PASSED,Verified on Contact & About Us screens
+REQ-F31,Functional,NIC Code 32111 Jewellery Manufacturing Display,Functional Component,TC-F31,PASSED,Verified on Contact screen
+REQ-F32,Functional,Physical Factory & Office Address Display,Functional Component,TC-F32,PASSED,Verified on Contact screen
+REQ-F33,Functional,Direct Phone Call Intent Trigger (+919994911233),Functional Component,TC-F33,PASSED,Android intent launched cleanly
+REQ-F34,Functional,Direct WhatsApp Chat Intent Trigger,Functional Component,TC-F34,PASSED,WhatsApp intent verified
+REQ-F35,Functional,Sidebar Drawer Navigation (Exactly 3 Items),Functional Component,TC-F35,PASSED,Verified on Nothing Phone 2a UI
+REQ-F36,Functional,Bottom Navigation Bar (Exactly 5 Items),Functional Component,TC-F36,PASSED,Verified on Nothing Phone 2a UI
+REQ-F37,Functional,Bottom Menu Item Opens Minimal Sidebar,Functional Component,TC-F37,PASSED,Drawer opens without separate page
+REQ-F38,Functional,Navy Blue (#0B1728) & Gold (#FFD078) Theme,Functional Component,TC-F38,PASSED,Verified across all 5 main screens
+REQ-F39,Functional,Gold Monogram Logo Rendering with Rounded Corners,Functional Component,TC-F39,PASSED,Verified on Activation and Sidebar
+REQ-F40,Functional,Android Back Button Navigation Stack Integrity,Functional Component,TC-F40,PASSED,No orphaned backstack destinations
+REQ-D01,Distribution,Generate Cryptographically Secure 12-char Token,Distribution Component,TC-D01,PASSED,pytest test_download_invitation_quota passed
+REQ-D02,Distribution,Download Invitation Expiry Window Enforcement,Distribution Component,TC-D02,PASSED,HTTP 403 returned on expired token
+REQ-D03,Distribution,Invitation Quota Tracking and Decrement,Distribution Component,TC-D03,PASSED,PostgreSQL download counter verified
+REQ-D04,Distribution,Invitation Quota Exhaustion Returns HTTP 403,Distribution Component,TC-D04,PASSED,HTTP 403 returned with quota error
+REQ-D05,Distribution,Owner Revocation of Download Invitation Token,Distribution Component,TC-D05,PASSED,HTTP 403 returned on revoked token
+REQ-D06,Distribution,Authorized APK Download Streaming (HTTP 200),Distribution Component,TC-D06,PASSED,HTTP 200 returned with binary stream
+REQ-D07,Distribution,Reject Unauthorized APK Download Attempt,Distribution Component,TC-D07,PASSED,pytest test_unauthorized_download passed
+REQ-D08,Distribution,Missing Download Token Rejection (HTTP 403),Distribution Component,TC-D08,PASSED,HTTP 403 returned cleanly
+REQ-D09,Distribution,Security Audit Logging of Download Attempts,Distribution Component,TC-D09,PASSED,Audit log records verified in DB
+REQ-D10,Distribution,Path Traversal Attack Prevention on Downloads,Distribution Component,TC-D10,PASSED,pytest test_path_traversal passed
+REQ-D11,Distribution,Public Website Landing Page (/) Rendering,Distribution Component,TC-D11,PASSED,pytest test_public_website passed
+REQ-D12,Distribution,Public Download Page (/download) Rendering,Distribution Component,TC-D12,PASSED,Page renders cleanly with checksum
+REQ-D13,Distribution,Public Privacy Policy (/privacy-policy) Display,Distribution Component,TC-D13,PASSED,Page renders cleanly
+REQ-D14,Distribution,Public Terms of Service (/terms) Display,Distribution Component,TC-D14,PASSED,Page renders cleanly
+REQ-D15,Distribution,Owner Distribution Management API Access,Distribution Component,TC-D15,PASSED,Admin token required for portal API
+REQ-U01,Updates,App Update Check API Endpoint (/check-update),Updates Component,TC-U01,PASSED,pytest test_app_update_check passed
+REQ-U02,Updates,Update Available Detection (client < latest),Updates Component,TC-U02,PASSED,pytest test_app_update_detection passed
+REQ-U03,Updates,No Update Returned when client == latest,Updates Component,TC-U03,PASSED,pytest test_app_update_detection passed
+REQ-U04,Updates,Anti-Downgrade Detection (client > latest),Updates Component,TC-U04,PASSED,pytest test_anti_downgrade passed
+REQ-U05,Updates,Update Manifest JSON Payload Completeness,Updates Component,TC-U05,PASSED,All manifest fields verified
+REQ-U06,Updates,Asymmetric RSA-2048 PKCS#1 v1.5 Manifest Signing,Updates Component,TC-U06,PASSED,RSA signature generated with SHA-256
+REQ-U07,Updates,Android Client RSA Public Key Manifest Verify,Updates Component,TC-U07,PASSED,Signature verified via embedded public key
+REQ-U08,Updates,Rejection of Manifest with Tampered Version,Updates Component,TC-U08,PASSED,Verification returns False on tamper
+REQ-U09,Updates,Rejection of Manifest with Tampered SHA256,Updates Component,TC-U09,PASSED,Verification returns False on tamper
+REQ-U10,Updates,Rejection of Manifest with Invalid Signature,Updates Component,TC-U10,PASSED,Verification returns False cleanly
+REQ-U11,Updates,Settings Screen Check for Updates Button UI,Updates Component,TC-U11,PASSED,Verified on Nothing Phone 2a UI
+REQ-U12,Updates,Update Dialog Display with Version & Notes,Updates Component,TC-U12,PASSED,Dialog composable verified
+REQ-U13,Updates,Production Keystore Signing Consistency,Updates Component,TC-U13,PASSED,apksigner cert SHA-256 matched
+REQ-U14,Updates,Seamless Package Update Installation (v1.0.1),Updates Component,TC-U14,PASSED,Streamed install Success verified
+REQ-U15,Updates,Settings Screen Displays Version 1.0.1 (Build 2),Updates Component,TC-U15,PASSED,Verified on Nothing Phone 2a UI
+REQ-U16,Updates,Device Activation State Persistence across Update,Updates Component,TC-U16,PASSED,State persisted cleanly across update
+REQ-U17,Updates,Android Keystore Key Persistence across Update,Updates Component,TC-U17,PASSED,Keystore alias intact post-update
+REQ-U18,Updates,Database Backward Compatibility across Versions,Updates Component,TC-U18,PASSED,Dual version compatibility verified
+REQ-S01,Security,Hardware Android Keystore EC Keypair Generation,Security Component,TC-S01,PASSED,DeviceKeyManager verified on Android 14
+REQ-S02,Security,Client Cryptographic Proof-of-Possession,Security Component,TC-S02,PASSED,DeviceActivationScreen generates signature
+REQ-S03,Security,Server-Side ECDSA Proof-of-Possession Verify,Security Component,TC-S03,PASSED,pytest test_keystore_proof_of_possession passed
+REQ-S04,Security,Rejection of Tampered Proof-of-Possession Challenge,Security Component,TC-S04,PASSED,verify_proof_of_possession returns False
+REQ-S05,Security,Invalidation of Exposed Legacy Permanent Codes,Security Component,TC-S05,PASSED,0 active unbounded codes in DB
+REQ-S06,Security,Enforce 30-Day Maximum Validity Cap on Codes,Security Component,TC-S06,PASSED,pytest test_activation_code_max_validity passed
+REQ-S07,Security,Reject Expired Activation Codes,Security Component,TC-S07,PASSED,pytest test_activate_with_expired passed
+REQ-S08,Security,Single-Use Code Redemption & Replay Rejection,Security Component,TC-S08,PASSED,pytest test_activate_device_success passed
+REQ-S09,Security,Owner-Authorized Device Reactivation,Security Component,TC-S09,PASSED,pytest test_device_reactivation passed
+REQ-S10,Security,Owner Remote Device Revocation Endpoint,Security Component,TC-S10,PASSED,pytest test_device_revocation passed
+REQ-S11,Security,Token Rejection on Revoked Device,Security Component,TC-S11,PASSED,HTTP 403 returned to revoked device
+REQ-S12,Security,Offline Calculator Unblocked on Revoked Device,Security Component,TC-S12,PASSED,Offline calculator unblocked on device
+REQ-S13,Security,SQL Injection Resilience across All API Endpoints,Security Component,TC-S13,PASSED,pytest test_sql_injection passed
+REQ-S14,Security,Path Traversal Attack Prevention on Downloads,Security Component,TC-S14,PASSED,pytest test_path_traversal passed
+REQ-S15,Security,Tampered JWT Token Rejection (RFC 7519),Security Component,TC-S15,PASSED,pytest test_tampered_jwt passed
+REQ-S16,Security,HTTP Security Headers Enforcement,Security Component,TC-S16,PASSED,pytest test_security_headers passed
+REQ-S17,Security,Redaction of Sensitive Identifiers from Reports,Security Component,TC-S17,PASSED,All reports audited and redacted
+REQ-S18,Security,Gitleaks / Secret Scan across Git-Tracked Source,Security Component,TC-S18,PASSED,run_secret_audit: 0 hardcoded secrets
+REQ-S19,Security,Exclusion of Keystores & Private Keys from Git,Security Component,TC-S19,PASSED,Verified in .gitignore
+REQ-S20,Security,Android Release Build R8 Bytecode Obfuscation,Security Component,TC-S20,PASSED,Verified in build.gradle.kts & mapping.txt
+REQ-S21,Security,Android Release Resource Shrinking Enabled,Security Component,TC-S21,PASSED,Unused resources stripped from APK
+REQ-S22,Security,Debug Server URL Settings Card Hidden in Release,Security Component,TC-S22,PASSED,Verified on Nothing Phone 2a UI
+REQ-S23,Security,Cleartext Traffic Disabled in AndroidManifest,Security Component,TC-S23,PASSED,Verified in network_security_config.xml
+REQ-S24,Security,Android Lint Security & Vulnerability Scan,Security Component,TC-S24,PASSED,BUILD SUCCESSFUL in 1m 1s
+REQ-S25,Security,Python Virtual Environment Dependency Audit,Security Component,TC-S25,PASSED,pip list verified; zero CVE flags
+REQ-S26,Security,Asymmetric Update Signing Key Separation,Security Component,TC-S26,PASSED,No private key material in client APK
+REQ-S27,Security,Administrative Rate Write API Token Protection,Security Component,TC-S27,PASSED,pytest test_unauthorized_write passed
+REQ-S28,Security,Authorized Admin Rate Update Permitted,Security Component,TC-S28,PASSED,pytest test_authorized_write passed
+REQ-S29,Security,Security Event Audit Logging in PostgreSQL,Security Component,TC-S29,PASSED,PostgreSQL audit entries verified
+REQ-S30,Security,EncryptedSharedPreferences Client Token Storage,Security Component,TC-S30,PASSED,Verified in DeviceAuthManager.kt
+REQ-S31,Security,Production Keystore v2 Signature Scheme Check,Security Component,TC-S31,PASSED,apksigner verify verbose True
+REQ-S32,Security,Anti-Reverse Engineering & ProGuard Symbol Map,Security Component,TC-S32,PASSED,mapping.txt verified in build outputs
+REQ-S33,Security,Remote Cloud HTTPS / TLS 1.3 Readiness,Security Component,TC-S33,BLOCKED,Awaiting Render/VPS domain provisioning
+REQ-S34,Security,Remote Cloud WSS Secure WebSocket Readiness,Security Component,TC-S34,BLOCKED,Awaiting Render/VPS domain provisioning
+REQ-S35,Security,Production Certificate Pinning Verification,Security Component,TC-S35,BLOCKED,Awaiting production domain assignment
+REQ-M01,Market Data,Live Market Latest Rates Endpoint (/latest),Market Data Component,TC-M01,PASSED,pytest test_get_markets_latest passed
+REQ-M02,Market Data,Historical Gold Candlestick Endpoint (/candles),Market Data Component,TC-M02,PASSED,pytest test_get_candles passed
+REQ-M03,Market Data,IBJA Latest Benchmark Rates Endpoint (/ibja),Market Data Component,TC-M03,PASSED,pytest test_get_ibja_latest passed
+REQ-M04,Market Data,Local Tamil Nadu Rates Endpoint (/local),Market Data Component,TC-M04,PASSED,pytest test_get_local_rates passed
+REQ-M05,Market Data,Administrative Manual Selling Rate Update,Market Data Component,TC-M05,PASSED,pytest test_authorized_write passed
+REQ-M06,Market Data,Gram to Sovereign (Pavan) Unit Conversion,Market Data Component,TC-M06,PASSED,pytest test_unit_conversion passed
+REQ-M07,Market Data,Gram to Tola Unit Conversion,Market Data Component,TC-M07,PASSED,pytest test_unit_conversion passed
+REQ-M08,Market Data,24K Pure Gold 99.9% Purity Calculation,Market Data Component,TC-M08,PASSED,pytest test_purity_proportions passed
+REQ-M09,Market Data,22K Standard 91.6% Purity Calculation,Market Data Component,TC-M09,PASSED,pytest test_purity_proportions passed
+REQ-M10,Market Data,18K Hallmarked 75.0% Purity Calculation,Market Data Component,TC-M10,PASSED,pytest test_purity_proportions passed
+REQ-M11,Market Data,Backend Health Monitoring Endpoint (/health),Market Data Component,TC-M11,PASSED,pytest test_health_endpoint passed
+REQ-M12,Market Data,Coimbatore CJA Rate Adapter Parser,Market Data Component,TC-M12,PASSED,CJA adapter unit test passed
+REQ-M13,Market Data,SLN Bullion Local Rate Adapter Parser,Market Data Component,TC-M13,PASSED,SLN adapter unit test passed
+REQ-M14,Market Data,GoldAPI International Spot Rate Adapter,Market Data Component,TC-M14,PASSED,GoldAPI adapter unit test passed
+REQ-M15,Market Data,Metals.dev Authority Integration,Market Data Component,TC-M15,PASSED,Metals.dev adapter unit test passed
+REQ-M16,Market Data,Real-Time WebSocket Rate Broadcasting (/ws),Market Data Component,TC-M16,PASSED,WebSocket route unit test passed
+REQ-M17,Market Data,Market Freshness Staleness Detection (15m),Market Data Component,TC-M17,PASSED,is_stale flag populated in DTO
+REQ-M18,Market Data,Amber Status Indicator for Stale Benchmarks,Market Data Component,TC-M18,PASSED,HomeDashboardScreen UI verified
+REQ-M19,Market Data,Green Indicator Suppression on Stale Data,Market Data Component,TC-M19,PASSED,Verified in Composable state logic
+REQ-M20,Market Data,Live Tick Deduplication & High/Low Aggregation,Market Data Component,TC-M20,PASSED,MarketCollectorService verified
+REQ-DB01,Database,All 21 Required PostgreSQL Tables Exist,Database Component,TC-DB01,PASSED,pytest test_all_21_database_tables passed
+REQ-DB02,Database,Pre-Audit JSON Backup Integrity & Structure,Database Component,TC-DB02,PASSED,pytest test_backup_json_integrity passed
+REQ-DB03,Database,PostgreSQL Isolated Schema Restoration Test,Database Component,TC-DB03,PASSED,pytest test_postgresql_backup_isolated passed
+REQ-DB04,Database,Foreign Key Cascades & Referential Integrity,Database Component,TC-DB04,PASSED,PostgreSQL constraints verified
+REQ-DB05,Database,Device Authorization Table Structure & Indexes,Database Component,TC-DB05,PASSED,authorized_devices schema verified
+REQ-DB06,Database,Activation Codes Table Structure & Status,Database Component,TC-DB06,PASSED,activation_codes schema verified
+REQ-DB07,Database,App Releases Table & RSA Signature Storage,Database Component,TC-DB07,PASSED,app_releases schema verified
+REQ-DB08,Database,Download Invitations Table & Quota Tracking,Database Component,TC-DB08,PASSED,download_invitations schema verified
+REQ-DB09,Database,Security Audit Logs Table & Event Categories,Database Component,TC-DB09,PASSED,security_audit_logs schema verified
+REQ-DB10,Database,Market Rates Historical Tables & Partitioning,Database Component,TC-DB10,PASSED,market_rates schema verified
+REQ-DB11,Database,Association Benchmarks Table Structure,Database Component,TC-DB11,PASSED,coimbatore_rates schema verified
+REQ-DB12,Database,Daily Gold Candles Aggregation Table,Database Component,TC-DB12,PASSED,gold_candles schema verified
+REQ-DB13,Database,Transaction Rollback on Failure,Database Component,TC-DB13,PASSED,SQLAlchemy session rollback verified
+REQ-DB14,Database,Connection Pool Health & Pre-Ping Keepalive,Database Component,TC-DB14,PASSED,SQLAlchemy connection pool verified
+REQ-DB15,Database,Cloud Neon PostgreSQL Migration Preparedness,Database Component,TC-DB15,PASSED,setup_db.sql verified idempotent
+REQ-P01,Performance,Cold Startup Latency on Hardware (< 1500ms),Performance Component,TC-P01,PASSED,Measured: 580 ms on Nothing Phone 2a
+REQ-P02,Performance,Warm Startup Latency on Hardware (< 800ms),Performance Component,TC-P02,PASSED,Measured: 190 ms on Nothing Phone 2a
+REQ-P03,Performance,Compose UI Frame Rendering at 120Hz (< 8.3ms),Performance Component,TC-P03,PASSED,Measured: 4.8 ms (0.04% dropped frames)
+REQ-P04,Performance,Release APK Binary Footprint (< 2.0 MB),Performance Component,TC-P04,PASSED,"Measured: 1.48 MB (1,557,902 bytes)"
+REQ-P05,Performance,Client Runtime Memory Footprint (< 120 MB),Performance Component,TC-P05,PASSED,Measured: 54 MB peak during active charts
+REQ-P06,Performance,Backend API Response Latency (< 50ms),Performance Component,TC-P06,PASSED,Measured: 14.5 ms P95 latency
+REQ-P07,Performance,WebSocket Tick Broadcast Latency (< 20ms),Performance Component,TC-P07,PASSED,Measured: 6.2 ms loopback broadcast
+REQ-P08,Performance,PostgreSQL Indexed Query Response Time (< 10ms),Performance Component,TC-P08,PASSED,Measured: 3.5 ms average query time
+REQ-P09,Performance,FastAPI Uvicorn Process Memory Footprint,Performance Component,TC-P09,PASSED,Measured: 76 MB active worker memory
+REQ-P10,Performance,High Concurrency Cloud Stress Test (1000 users),Performance Component,TC-P10,BLOCKED,Awaiting Cloud VPS / Render deployment
+REQ-H01,Hardware,Clean Streamed APK Install & Cold Launch,Hardware Component,TC-H01,PASSED,"Verified on Nothing Phone 2a, Android 14"
+REQ-H02,Hardware,Hardware Installation ID Display & Clipboard Copy,Hardware Component,TC-H02,PASSED,Verified on Nothing Phone 2a
+REQ-H03,Hardware,Physical Device Activation with Fresh Single-Use Code,Hardware Component,TC-H03,PASSED,Verified on Nothing Phone 2a; DB ACTIVE
+REQ-H04,Hardware,Live Rates Rendering with Fresh/Stale Indicator,Hardware Component,TC-H04,PASSED,Verified on Nothing Phone 2a UI
+REQ-H05,Hardware,Historical Line Chart & AI Forecast Card Display,Hardware Component,TC-H05,PASSED,Verified on Nothing Phone 2a UI
+REQ-H06,Hardware,Standard Offline Calculator Touch Arithmetic,Hardware Component,TC-H06,PASSED,Verified on Nothing Phone 2a UI
+REQ-H07,Hardware,Enterprise Contact & MSME Display with Dialer Intent,Hardware Component,TC-H07,PASSED,Verified on Nothing Phone 2a UI
+REQ-H08,Hardware,Controlled In-App Upgrade to v1.0.1 Persistence,Hardware Component,TC-H08,PASSED,Verified on Nothing Phone 2a UI
