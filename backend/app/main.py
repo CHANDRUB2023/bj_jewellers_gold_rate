@@ -258,9 +258,10 @@ async def sitemap_xml():
     return Response(content=xml.strip(), media_type="application/xml; charset=utf-8")
 
 # Google Search Console Verification Endpoint (HTML File Method)
+@app.get("/googlefdb4ceb2c6637fa1.html", include_in_schema=False)
 @app.get("/google{token}.html", include_in_schema=False)
-async def google_verification_file(token: str):
-    return PlainTextResponse(f"google-site-verification: google{token}.html")
+async def google_verification_file(token: str = "fdb4ceb2c6637fa1"):
+    return HTMLResponse(content=f"google-site-verification: google{token}.html", media_type="text/html; charset=utf-8")
 
 # Register routes
 app.include_router(public_site.router)
