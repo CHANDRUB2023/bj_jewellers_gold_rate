@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -51,6 +52,7 @@ fun BjTopAppBar(
             title = {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     // BJ Jewellers Luxury Monogram Logo
                     Image(
@@ -61,19 +63,25 @@ fun BjTopAppBar(
                             .clip(RoundedCornerShape(8.dp)),
                     )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Column {
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false),
+                    ) {
                         Text(
                             text = "BJ JEWELLERS",
                             color = SecondaryContainerGold,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                         Text(
                             text = if (currentScreenTitle == "Live Rates") "Gold Ornaments Manufacturers" else currentScreenTitle,
                             color = OnPrimaryNavy.copy(alpha = 0.85f),
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                     }
                 }

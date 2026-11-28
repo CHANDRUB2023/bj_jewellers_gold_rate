@@ -8,7 +8,9 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +20,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -109,14 +113,21 @@ fun SettingsScreen() {
     val deviceId = remember { DeviceAuthManager.getDeviceId(context) }
     val activationStatus = remember { DeviceAuthManager.getStatus(context) }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScaffoldBg)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .background(ScaffoldBg),
+        contentAlignment = Alignment.TopCenter,
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = 640.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
         // App Version & Secure Access Status
         SectionHeader(
             title = "Device & App Access",
@@ -284,6 +295,7 @@ fun SettingsScreen() {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -373,7 +385,10 @@ fun SettingsScreen() {
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(32.dp))
     }
+}
 
     // Update Dialog
     if (showUpdateDialog && updateManifest != null) {
@@ -430,7 +445,7 @@ fun SettingsScreen() {
                 Button(
                     onClick = {
                         showUpdateDialog = false
-                        val url = manifest.downloadUrl.ifBlank { "http://10.0.2.2:8000/download" }
+                        val url = manifest.downloadUrl.ifBlank { "https://bj-jewellers-gold-rate.onrender.com/download/apk" }
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
                         }

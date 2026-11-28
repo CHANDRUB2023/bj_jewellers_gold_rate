@@ -21,10 +21,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.Call
@@ -157,14 +160,21 @@ fun ContactUsScreen() {
         Toast.makeText(context, "Copied: $text", Toast.LENGTH_SHORT).show()
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScaffoldBg)
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .background(ScaffoldBg),
+        contentAlignment = Alignment.TopCenter,
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = 640.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
         // Business Header Card
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -298,14 +308,18 @@ fun ContactUsScreen() {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Icon(Icons.Default.Call, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(text = "Phone Line 1", fontSize = 11.sp, color = TextSecondarySlate)
-                            Text(text = BusinessDetails.PHONE_1, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextOnSurface)
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
+                            Text(text = "Phone Line 1", fontSize = 11.sp, color = TextSecondarySlate, maxLines = 1)
+                            Text(text = BusinessDetails.PHONE_1, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextOnSurface, maxLines = 1)
                         }
                     }
+                    Spacer(modifier = Modifier.width(6.dp))
                     Row {
                         IconButtonSmall(Icons.Default.ContentCopy) { copyToClipboard("Phone 1", BusinessDetails.PHONE_1) }
                         Spacer(modifier = Modifier.width(6.dp))
@@ -321,14 +335,18 @@ fun ContactUsScreen() {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Icon(Icons.Default.Call, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(text = "Phone Line 2 (Manufacturing Desk)", fontSize = 11.sp, color = TextSecondarySlate)
-                            Text(text = BusinessDetails.PHONE_2, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextOnSurface)
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
+                            Text(text = "Phone Line 2 (Manufacturing Desk)", fontSize = 11.sp, color = TextSecondarySlate, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(text = BusinessDetails.PHONE_2, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = TextOnSurface, maxLines = 1)
                         }
                     }
+                    Spacer(modifier = Modifier.width(6.dp))
                     Row {
                         IconButtonSmall(Icons.Default.ContentCopy) { copyToClipboard("Phone 2", BusinessDetails.PHONE_2) }
                         Spacer(modifier = Modifier.width(6.dp))
@@ -352,14 +370,18 @@ fun ContactUsScreen() {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Icon(Icons.Default.Email, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(20.dp))
                     Spacer(modifier = Modifier.width(10.dp))
-                    Column {
-                        Text(text = "Official Email", fontSize = 11.sp, color = TextSecondarySlate)
-                        Text(text = BusinessDetails.EMAIL, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextOnSurface)
+                    Column(modifier = Modifier.weight(1f, fill = false)) {
+                        Text(text = "Official Email", fontSize = 11.sp, color = TextSecondarySlate, maxLines = 1)
+                        Text(text = BusinessDetails.EMAIL, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TextOnSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
+                Spacer(modifier = Modifier.width(6.dp))
                 Row {
                     IconButtonSmall(Icons.Default.ContentCopy) { copyToClipboard("Email", BusinessDetails.EMAIL) }
                     Spacer(modifier = Modifier.width(6.dp))
@@ -434,7 +456,10 @@ fun ContactUsScreen() {
             Spacer(modifier = Modifier.width(8.dp))
             Text("Share Business Card Details", color = TextOnSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
+
+        Spacer(modifier = Modifier.height(32.dp))
     }
+}
 }
 
 @Composable
@@ -443,21 +468,25 @@ private fun IconButtonSmall(
     isAction: Boolean = false,
     onClick: () -> Unit,
 ) {
-    Surface(
+    Box(
         modifier = Modifier
-            .size(34.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .size(44.dp)
             .clickable { onClick() },
-        color = if (isAction) SoftGoldBg else SurfaceContainerLow,
-        shape = RoundedCornerShape(6.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (isAction) MetallicGold else TextSecondarySlate,
-                modifier = Modifier.size(16.dp),
-            )
+        Surface(
+            modifier = Modifier.size(36.dp),
+            color = if (isAction) SoftGoldBg else SurfaceContainerLow,
+            shape = RoundedCornerShape(8.dp),
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (isAction) MetallicGold else TextSecondarySlate,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 }

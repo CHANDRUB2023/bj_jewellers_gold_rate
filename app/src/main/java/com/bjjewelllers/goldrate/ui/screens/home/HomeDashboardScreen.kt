@@ -55,9 +55,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bjjewelllers.goldrate.R
+import com.bjjewelllers.goldrate.ui.theme.responsiveContentWidth
 import com.bjjewelllers.goldrate.data.model.PriceDeltaDirection
 import com.bjjewelllers.goldrate.data.remote.AiOutlookResponse
 import com.bjjewelllers.goldrate.data.remote.CoimbatoreRateDto
@@ -140,11 +142,16 @@ fun HomeDashboardScreen(
         label = "gold22kFlash",
     )
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(ScaffoldBg),
+        contentAlignment = Alignment.TopCenter,
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(ScaffoldBg)
+                .responsiveContentWidth(maxWidth = 760.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -165,7 +172,10 @@ fun HomeDashboardScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f, fill = false),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_bj_monogram),
                             contentDescription = "BJ Jewellers Logo",
@@ -174,21 +184,27 @@ fun HomeDashboardScreen(
                                 .clip(RoundedCornerShape(6.dp)),
                         )
                         Spacer(modifier = Modifier.width(10.dp))
-                        Column {
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
                                 text = "BJ JEWELLERS",
                                 color = SecondaryContainerGold,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = "Gold Ornaments Manufacturers, Coimbatore",
                                 color = Color.White.copy(alpha = 0.8f),
                                 fontSize = 10.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
+
+                    Spacer(modifier = Modifier.width(8.dp))
 
                     val isFreshMarket = isConnected && (rates.any { it.isLive } || globals.any { it.isLive })
                     val statusDotColor = when {
@@ -222,6 +238,7 @@ fun HomeDashboardScreen(
                             text = if (isConnected) lastUpdated else "Cached Rates",
                             fontSize = 10.sp,
                             color = Color.White.copy(alpha = 0.65f),
+                            maxLines = 1,
                         )
                     }
                 }
@@ -335,7 +352,10 @@ private fun CoimbatoreCjaSection(cbeRates: CoimbatoreRateDto?) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Box(
                         modifier = Modifier
                             .size(28.dp)
@@ -351,21 +371,26 @@ private fun CoimbatoreCjaSection(cbeRates: CoimbatoreRateDto?) {
                         )
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "COIMBATORE JEWELLERS ASSOCIATION (CJA)",
-                            fontSize = 12.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = PrimaryContainerNavy,
                             letterSpacing = 0.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "Official Daily Benchmark Rates • Coimbatore Hub",
                             fontSize = 10.sp,
                             color = TextSecondarySlate,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
+                Spacer(modifier = Modifier.width(6.dp))
                 Surface(
                     color = BullionGreen.copy(alpha = 0.15f),
                     shape = RoundedCornerShape(6.dp),
@@ -402,18 +427,21 @@ private fun CoimbatoreCjaSection(cbeRates: CoimbatoreRateDto?) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "22K GOLD (1 GRAM)",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White.copy(alpha = 0.85f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = "₹ ${String.format(Locale.getDefault(), "%,.0f", gold22kGram)}",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = SecondaryContainerGold,
+                        maxLines = 1,
                     )
                 }
                 Box(
@@ -422,18 +450,24 @@ private fun CoimbatoreCjaSection(cbeRates: CoimbatoreRateDto?) {
                         .height(32.dp)
                         .background(Color.White.copy(alpha = 0.2f)),
                 )
-                Column(horizontalAlignment = Alignment.End) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.End,
+                ) {
                     Text(
                         text = "8G SOVEREIGN (பவுன்)",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.White.copy(alpha = 0.85f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = "₹ ${String.format(Locale.getDefault(), "%,.0f", gold22k8g)}",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = SecondaryContainerGold,
+                        maxLines = 1,
                     )
                 }
             }
@@ -473,11 +507,19 @@ private fun CoimbatoreCjaSection(cbeRates: CoimbatoreRateDto?) {
                     text = "Published: $sourceTimestamp",
                     fontSize = 9.5.sp,
                     color = TextSecondarySlate,
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Source: CJA Official (Coimbatore)",
                     fontSize = 9.5.sp,
                     color = TextSecondarySlate,
+                    modifier = Modifier.weight(1f, fill = false),
+                    textAlign = TextAlign.End,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -526,19 +568,24 @@ private fun MjdtaAssociationSection(associationRates: List<IbjaRateDto>) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "MADRAS JEWELLERS & DIAMOND TRADERS ASSOCIATION (MJDTA)",
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Bold,
                         color = PrimaryContainerNavy,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         text = "Chennai Daily Market Benchmark Rates",
                         fontSize = 9.5.sp,
                         color = TextSecondarySlate,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
+                Spacer(modifier = Modifier.width(6.dp))
                 Surface(
                     color = SoftGoldBg,
                     shape = RoundedCornerShape(4.dp),
@@ -583,25 +630,34 @@ private fun RateRowItem(name: String, unit: String, price: Double) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.weight(1f, fill = false),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 text = name,
                 fontSize = 11.5.sp,
                 fontWeight = FontWeight.Medium,
                 color = TextOnSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(modifier = Modifier.width(4.dp))
             Text(
                 text = "($unit)",
                 fontSize = 10.sp,
                 color = TextSecondarySlate,
+                maxLines = 1,
             )
         }
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = "₹ ${String.format(Locale.getDefault(), "%,.1f", price)}",
             fontSize = 12.5.sp,
             fontWeight = FontWeight.Bold,
             color = MetallicGold,
+            maxLines = 1,
+            textAlign = TextAlign.End,
         )
     }
 }
@@ -736,9 +792,22 @@ private fun LocalBullionRowItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1.6f)) {
-            Text(product, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextOnSurface)
-            Text(subtext, fontSize = 10.sp, color = TextSecondarySlate)
+        Column(modifier = Modifier.weight(1.5f)) {
+            Text(
+                product,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextOnSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                subtext,
+                fontSize = 10.sp,
+                color = TextSecondarySlate,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Text(
             text = String.format(Locale.getDefault(), "%,.0f", buy),
@@ -747,6 +816,7 @@ private fun LocalBullionRowItem(
             color = TextOnSurface,
             modifier = Modifier.weight(1.1f),
             textAlign = TextAlign.End,
+            maxLines = 1,
         )
         Text(
             text = String.format(Locale.getDefault(), "%,.0f", sell),
@@ -755,6 +825,7 @@ private fun LocalBullionRowItem(
             color = MetallicGold,
             modifier = Modifier.weight(1.1f),
             textAlign = TextAlign.End,
+            maxLines = 1,
         )
     }
 }
@@ -879,9 +950,22 @@ private fun McxRowItem(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1.4f)) {
-            Text(product, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextOnSurface)
-            Text(unit, fontSize = 10.sp, color = TextSecondarySlate)
+        Column(modifier = Modifier.weight(1.3f)) {
+            Text(
+                product,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextOnSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                unit,
+                fontSize = 10.sp,
+                color = TextSecondarySlate,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Text(
             text = String.format(Locale.getDefault(), "%,.0f", bid),
@@ -890,6 +974,7 @@ private fun McxRowItem(
             color = TextOnSurface,
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.End,
+            maxLines = 1,
         )
         Text(
             text = String.format(Locale.getDefault(), "%,.0f", ask),
@@ -898,6 +983,7 @@ private fun McxRowItem(
             color = MetallicGold,
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.End,
+            maxLines = 1,
         )
         Column(modifier = Modifier.weight(1.1f), horizontalAlignment = Alignment.End) {
             Text(
@@ -905,12 +991,14 @@ private fun McxRowItem(
                 fontSize = 9.sp,
                 color = BullionGreen,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
             )
             Text(
                 text = "L: ${String.format(Locale.getDefault(), "%,.0f", low)}",
                 fontSize = 9.sp,
                 color = MarketRed,
                 fontWeight = FontWeight.Medium,
+                maxLines = 1,
             )
         }
     }
@@ -1074,7 +1162,10 @@ private fun AiMarketOutlookSummaryCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Box(
                             modifier = Modifier
                                 .size(26.dp)
@@ -1090,22 +1181,26 @@ private fun AiMarketOutlookSummaryCard(
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = targetHorizon.uppercase(Locale.getDefault()),
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = PrimaryContainerNavy,
                                 letterSpacing = 0.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = marketLabel,
                                 fontSize = 9.5.sp,
                                 color = TextSecondarySlate,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-
+                    Spacer(modifier = Modifier.width(6.dp))
                     Surface(
                         color = SoftGoldBg,
                         shape = RoundedCornerShape(4.dp),
@@ -1116,6 +1211,7 @@ private fun AiMarketOutlookSummaryCard(
                             fontWeight = FontWeight.Bold,
                             color = PrimaryContainerNavy,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            maxLines = 1,
                         )
                     }
                 }
@@ -1131,7 +1227,10 @@ private fun AiMarketOutlookSummaryCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
@@ -1147,33 +1246,38 @@ private fun AiMarketOutlookSummaryCard(
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = direction,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = dirColor,
+                                maxLines = 1,
                             )
                             Text(
                                 text = "Current: ₹ ${String.format(Locale.getDefault(), "%,.1f", verifiedPrice)}/g",
                                 fontSize = 10.sp,
                                 color = Color.White.copy(alpha = 0.8f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
-
+                    Spacer(modifier = Modifier.width(6.dp))
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = "EXPECTED RANGE",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = Color.White.copy(alpha = 0.65f),
+                            maxLines = 1,
                         )
                         Text(
                             text = "₹ ${String.format(Locale.getDefault(), "%,.0f", expLow)} - ₹ ${String.format(Locale.getDefault(), "%,.0f", expHigh)}",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = SecondaryContainerGold,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -1354,10 +1458,40 @@ private fun DailyRateTableRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TextOnSurface, modifier = Modifier.weight(1.4f))
-        Text(rate, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MetallicGold, modifier = Modifier.weight(1.1f), textAlign = TextAlign.End)
-        Text(making, fontSize = 11.sp, color = TextSecondarySlate, modifier = Modifier.weight(0.9f), textAlign = TextAlign.End)
-        Text(gst, fontSize = 11.sp, color = TextSecondarySlate, modifier = Modifier.weight(0.7f), textAlign = TextAlign.End)
+        Text(
+            title,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = TextOnSurface,
+            modifier = Modifier.weight(1.3f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            rate,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.Bold,
+            color = MetallicGold,
+            modifier = Modifier.weight(1.1f),
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
+        Text(
+            making,
+            fontSize = 11.sp,
+            color = TextSecondarySlate,
+            modifier = Modifier.weight(0.8f),
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
+        Text(
+            gst,
+            fontSize = 11.sp,
+            color = TextSecondarySlate,
+            modifier = Modifier.weight(0.6f),
+            textAlign = TextAlign.End,
+            maxLines = 1,
+        )
     }
 }
 
@@ -1381,27 +1515,52 @@ private fun InternationalCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(title, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TextOnSurface, maxLines = 1)
-            Text(unit, fontSize = 9.sp, color = TextSecondarySlate)
+            Text(
+                title,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = TextOnSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                unit,
+                fontSize = 9.sp,
+                color = TextSecondarySlate,
+                maxLines = 1,
+            )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = price,
-                fontSize = 13.sp,
+                fontSize = 12.5.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (isUp) BullionGreen else MarketRed,
+                maxLines = 1,
             )
             Spacer(modifier = Modifier.height(4.dp))
             HorizontalDivider(color = CardBorderStroke.copy(alpha = 0.5f))
             Spacer(modifier = Modifier.height(4.dp))
-            Row(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(1.dp),
             ) {
-                Text("H: $high", fontSize = 8.5.sp, color = TextSecondarySlate)
-                Text("L: $low", fontSize = 8.5.sp, color = TextSecondarySlate)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("H", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = BullionGreen)
+                    Text(high, fontSize = 8.sp, color = TextSecondarySlate, maxLines = 1)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("L", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = MarketRed)
+                    Text(low, fontSize = 8.sp, color = TextSecondarySlate, maxLines = 1)
+                }
             }
         }
     }

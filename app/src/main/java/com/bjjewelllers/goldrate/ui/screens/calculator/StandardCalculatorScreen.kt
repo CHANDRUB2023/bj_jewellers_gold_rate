@@ -6,6 +6,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +16,16 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.ContentCopy
@@ -242,216 +248,234 @@ fun StandardCalculatorScreen() {
         }
     }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScaffoldBg)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
+            .background(ScaffoldBg),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        // Display Area
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = PrimaryContainerNavy),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = 480.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.End,
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "STANDARD CALCULATOR",
-                        color = SecondaryContainerGold,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                    )
-                    Row {
-                        IconButton(onClick = { showHistoryDialog = !showHistoryDialog }) {
-                            Icon(
-                                imageVector = Icons.Default.History,
-                                contentDescription = "History",
-                                tint = if (showHistoryDialog) MetallicGold else Color.White.copy(alpha = 0.7f),
-                            )
-                        }
-                        IconButton(onClick = { copyToClipboard(displayValue) }) {
-                            Icon(
-                                imageVector = Icons.Default.ContentCopy,
-                                contentDescription = "Copy Result",
-                                tint = Color.White.copy(alpha = 0.7f),
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = expressionString.ifEmpty { " " },
-                    color = Color.White.copy(alpha = 0.6f),
-                    fontSize = 15.sp,
-                    fontFamily = FontFamily.Monospace,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-
-                Spacer(modifier = Modifier.height(4.dp))
-
-                Text(
-                    text = displayValue,
-                    color = Color.White,
-                    fontSize = if (displayValue.length > 10) 30.sp else 40.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.Monospace,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.fillMaxWidth(),
-                    maxLines = 1,
-                )
-            }
-        }
-
-        if (showHistoryDialog) {
-            // History Slide-in Card
+            // Display Area
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding(vertical = 8.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = PrimaryContainerNavy),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
             ) {
-                Column(modifier = Modifier.padding(12.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.End,
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Calculation History",
+                            text = "STANDARD CALCULATOR",
+                            color = SecondaryContainerGold,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = TextOnSurface,
-                            fontSize = 14.sp,
+                            letterSpacing = 1.sp,
                         )
-                        IconButton(onClick = { historyList.clear() }) {
-                            Icon(
-                                imageVector = Icons.Default.DeleteSweep,
-                                contentDescription = "Clear History",
-                                tint = TextSecondarySlate,
-                            )
+                        Row {
+                            IconButton(onClick = { showHistoryDialog = !showHistoryDialog }) {
+                                Icon(
+                                    imageVector = Icons.Default.History,
+                                    contentDescription = "History",
+                                    tint = if (showHistoryDialog) MetallicGold else Color.White.copy(alpha = 0.7f),
+                                )
+                            }
+                            IconButton(onClick = { copyToClipboard(displayValue) }) {
+                                Icon(
+                                    imageVector = Icons.Default.ContentCopy,
+                                    contentDescription = "Copy Result",
+                                    tint = Color.White.copy(alpha = 0.7f),
+                                )
+                            }
                         }
                     }
-                    HorizontalDivider(color = CardBorderStroke)
-                    if (historyList.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            contentAlignment = Alignment.Center,
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = expressionString.ifEmpty { " " },
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 15.sp,
+                        fontFamily = FontFamily.Monospace,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth(),
+                        maxLines = 1,
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = displayValue,
+                        color = Color.White,
+                        fontSize = when {
+                            displayValue.length > 14 -> 22.sp
+                            displayValue.length > 10 -> 28.sp
+                            else -> 38.sp
+                        },
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Monospace,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        maxLines = 1,
+                    )
+                }
+            }
+
+            if (showHistoryDialog) {
+                // History Slide-in Card
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .padding(vertical = 4.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("No history yet", color = TextSecondarySlate, fontSize = 12.sp)
+                            Text(
+                                text = "Calculation History",
+                                fontWeight = FontWeight.Bold,
+                                color = TextOnSurface,
+                                fontSize = 14.sp,
+                            )
+                            IconButton(onClick = { historyList.clear() }) {
+                                Icon(
+                                    imageVector = Icons.Default.DeleteSweep,
+                                    contentDescription = "Clear History",
+                                    tint = TextSecondarySlate,
+                                )
+                            }
                         }
-                    } else {
-                        LazyColumn(modifier = Modifier.weight(1f)) {
-                            items(historyList) { item ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            displayValue = item.result
-                                            isNewOperand = true
-                                            showHistoryDialog = false
-                                        }
-                                        .padding(vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = "${item.expression} =",
-                                        color = TextSecondarySlate,
-                                        fontSize = 13.sp,
-                                    )
-                                    Text(
-                                        text = item.result,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MetallicGold,
-                                        fontSize = 15.sp,
-                                    )
+                        HorizontalDivider(color = CardBorderStroke)
+                        if (historyList.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("No history yet", color = TextSecondarySlate, fontSize = 12.sp)
+                            }
+                        } else {
+                            LazyColumn(modifier = Modifier.weight(1f)) {
+                                items(historyList) { item ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                displayValue = item.result
+                                                isNewOperand = true
+                                                showHistoryDialog = false
+                                            }
+                                            .padding(vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = "${item.expression} =",
+                                            color = TextSecondarySlate,
+                                            fontSize = 13.sp,
+                                        )
+                                        Text(
+                                            text = item.result,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MetallicGold,
+                                            fontSize = 15.sp,
+                                        )
+                                    }
+                                    HorizontalDivider(color = CardBorderStroke.copy(alpha = 0.5f))
                                 }
-                                HorizontalDivider(color = CardBorderStroke.copy(alpha = 0.5f))
                             }
                         }
                     }
                 }
             }
-        }
 
-        // Keypad Grid
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            // Row 1: AC, Backspace, %, ÷
-            Row(
+            // Keypad Grid
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                CalcButton("AC", Modifier.weight(1f), isSpecial = true) { onClear() }
-                CalcIconButton(Icons.Default.Backspace, Modifier.weight(1f), isSpecial = true) { onBackspace() }
-                CalcButton("%", Modifier.weight(1f), isSpecial = true) { onPercentage() }
-                CalcButton("÷", Modifier.weight(1f), isOperator = true) { onOperator("÷") }
+                // Row 1: AC, Backspace, %, ÷
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    CalcButton("AC", Modifier.weight(1f), isSpecial = true) { onClear() }
+                    CalcIconButton(Icons.Default.Backspace, Modifier.weight(1f), isSpecial = true) { onBackspace() }
+                    CalcButton("%", Modifier.weight(1f), isSpecial = true) { onPercentage() }
+                    CalcButton("÷", Modifier.weight(1f), isOperator = true) { onOperator("÷") }
+                }
+
+                // Row 2: 7, 8, 9, ×
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    CalcButton("7", Modifier.weight(1f)) { onDigit("7") }
+                    CalcButton("8", Modifier.weight(1f)) { onDigit("8") }
+                    CalcButton("9", Modifier.weight(1f)) { onDigit("9") }
+                    CalcButton("×", Modifier.weight(1f), isOperator = true) { onOperator("×") }
+                }
+
+                // Row 3: 4, 5, 6, -
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    CalcButton("4", Modifier.weight(1f)) { onDigit("4") }
+                    CalcButton("5", Modifier.weight(1f)) { onDigit("5") }
+                    CalcButton("6", Modifier.weight(1f)) { onDigit("6") }
+                    CalcButton("-", Modifier.weight(1f), isOperator = true) { onOperator("-") }
+                }
+
+                // Row 4: 1, 2, 3, +
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    CalcButton("1", Modifier.weight(1f)) { onDigit("1") }
+                    CalcButton("2", Modifier.weight(1f)) { onDigit("2") }
+                    CalcButton("3", Modifier.weight(1f)) { onDigit("3") }
+                    CalcButton("+", Modifier.weight(1f), isOperator = true) { onOperator("+") }
+                }
+
+                // Row 5: 00, 0, ., =
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    CalcButton("00", Modifier.weight(1f)) { onDoubleZero() }
+                    CalcButton("0", Modifier.weight(1f)) { onDigit("0") }
+                    CalcButton(".", Modifier.weight(1f)) { onDecimal() }
+                    CalcButton("=", Modifier.weight(1f), isPrimaryAction = true) { onEquals() }
+                }
             }
 
-            // Row 2: 7, 8, 9, ×
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CalcButton("7", Modifier.weight(1f)) { onDigit("7") }
-                CalcButton("8", Modifier.weight(1f)) { onDigit("8") }
-                CalcButton("9", Modifier.weight(1f)) { onDigit("9") }
-                CalcButton("×", Modifier.weight(1f), isOperator = true) { onOperator("×") }
-            }
-
-            // Row 3: 4, 5, 6, -
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CalcButton("4", Modifier.weight(1f)) { onDigit("4") }
-                CalcButton("5", Modifier.weight(1f)) { onDigit("5") }
-                CalcButton("6", Modifier.weight(1f)) { onDigit("6") }
-                CalcButton("-", Modifier.weight(1f), isOperator = true) { onOperator("-") }
-            }
-
-            // Row 4: 1, 2, 3, +
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CalcButton("1", Modifier.weight(1f)) { onDigit("1") }
-                CalcButton("2", Modifier.weight(1f)) { onDigit("2") }
-                CalcButton("3", Modifier.weight(1f)) { onDigit("3") }
-                CalcButton("+", Modifier.weight(1f), isOperator = true) { onOperator("+") }
-            }
-
-            // Row 5: 00, 0, ., =
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                CalcButton("00", Modifier.weight(1f)) { onDoubleZero() }
-                CalcButton("0", Modifier.weight(1f)) { onDigit("0") }
-                CalcButton(".", Modifier.weight(1f)) { onDecimal() }
-                CalcButton("=", Modifier.weight(1f), isPrimaryAction = true) { onEquals() }
-            }
+            Spacer(modifier = Modifier.height(24.dp))
         }
     }
 }
@@ -486,6 +510,7 @@ fun CalcButton(
 
     Surface(
         modifier = modifier
+            .heightIn(min = 50.dp)
             .aspectRatio(1.25f)
             .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() },
@@ -493,7 +518,10 @@ fun CalcButton(
         shape = RoundedCornerShape(12.dp),
         shadowElevation = 2.dp,
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
             Text(
                 text = text,
                 color = textColor,
@@ -513,6 +541,7 @@ fun CalcIconButton(
 ) {
     Surface(
         modifier = modifier
+            .heightIn(min = 50.dp)
             .aspectRatio(1.25f)
             .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() },
@@ -520,10 +549,13 @@ fun CalcIconButton(
         shape = RoundedCornerShape(12.dp),
         shadowElevation = 2.dp,
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = "Backspace",
                 tint = TextOnSurface,
             )
         }

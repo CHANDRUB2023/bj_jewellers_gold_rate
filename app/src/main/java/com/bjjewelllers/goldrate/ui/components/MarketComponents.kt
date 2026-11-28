@@ -105,9 +105,11 @@ fun GoldRateCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "${item.title} (${item.unit})",
-                        fontSize = 11.sp,
+                        fontSize = 11.5.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = TextOnSurfaceVariant,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -119,6 +121,8 @@ fun GoldRateCard(
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextOnSurface,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -189,13 +193,15 @@ fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Column {
+        Column(modifier = Modifier.weight(1f, fill = false)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = title,
-                    fontSize = 16.sp,
+                    fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextOnSurface,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
                 if (badgeText != null) {
                     Spacer(modifier = Modifier.width(6.dp))
@@ -210,6 +216,7 @@ fun SectionHeader(
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                             color = MetallicGold,
+                            maxLines = 1,
                         )
                     }
                 }
@@ -219,6 +226,8 @@ fun SectionHeader(
                     text = it,
                     fontSize = 11.sp,
                     color = TextSecondarySlate,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
         }
@@ -228,7 +237,9 @@ fun SectionHeader(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
                 color = MetallicGold,
-                modifier = Modifier.clickable { onSeeAllClick() },
+                modifier = Modifier
+                    .clickable { onSeeAllClick() }
+                    .padding(start = 8.dp),
             )
         }
     }
@@ -250,7 +261,7 @@ fun FilterPill(
                 shape = RoundedCornerShape(16.dp),
             )
             .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -258,6 +269,7 @@ fun FilterPill(
             fontSize = 12.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
             color = if (isSelected) Color.White else TextOnSurfaceVariant,
+            maxLines = 1,
         )
     }
 }

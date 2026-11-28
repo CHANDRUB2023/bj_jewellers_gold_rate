@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -231,14 +233,21 @@ fun AdvancedChartsScreen() {
     val priceDiff = currentSyncedPrice - startPrice
     val pricePctDiff = if (startPrice > 0) (priceDiff / startPrice) * 100.0 else 0.0
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScaffoldBg)
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 28.dp),
+            .background(ScaffoldBg),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        // Top Header
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = 760.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 28.dp),
+        ) {
+            // Top Header
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -851,4 +860,5 @@ fun AdvancedChartsScreen() {
 
         Spacer(modifier = Modifier.height(16.dp))
     }
+}
 }

@@ -17,7 +17,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -82,6 +85,26 @@ fun AboutBjJewellersScreen() {
     val profile by BullionRepository.businessProfileFlow.collectAsState()
     var showCertificateDialog by remember { mutableStateOf(false) }
 
+    val packageInfo = remember {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0)
+            }
+        } catch (e: Exception) {
+            null
+        }
+    }
+    val appVersionName = packageInfo?.versionName ?: "1.0.3"
+    val appVersionCode = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        packageInfo?.longVersionCode?.toInt() ?: 4
+    } else {
+        @Suppress("DEPRECATION")
+        packageInfo?.versionCode ?: 4
+    }
+
     val brandName = profile?.brandName ?: "BJ JEWELLERS"
     val registeredName = profile?.registeredName ?: "BALAMURUGAN JEWEL MANUFACTURERS"
     val businessType = profile?.businessType ?: "Gold Ornaments Manufacturers"
@@ -98,14 +121,21 @@ fun AboutBjJewellersScreen() {
     val whatsapp = profile?.whatsapp ?: "+91 8825425541"
     val udyamUrl = profile?.officialUdyamUrl ?: "https://udyamregistration.gov.in/"
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(ScaffoldBg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .background(ScaffoldBg),
+        contentAlignment = Alignment.TopCenter,
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth(Alignment.CenterHorizontally)
+                .widthIn(max = 640.dp)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         // Business Header Banner
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -380,65 +410,72 @@ fun AboutBjJewellersScreen() {
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Button(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone1"))
-                            context.startActivity(intent)
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SoftGoldBg),
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(imageVector = Icons.Default.Call, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(14.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Line 1", fontSize = 11.sp, color = MetallicGold)
+                        Button(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone1"))
+                                context.startActivity(intent)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SoftGoldBg),
+                        ) {
+                            Icon(imageVector = Icons.Default.Call, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(text = "Line 1", fontSize = 11.sp, color = MetallicGold)
+                        }
+
+                        Button(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone2"))
+                                context.startActivity(intent)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SoftGoldBg),
+                        ) {
+                            Icon(imageVector = Icons.Default.Call, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(text = "Line 2", fontSize = 11.sp, color = MetallicGold)
+                        }
                     }
 
-                    Button(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone2"))
-                            context.startActivity(intent)
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SoftGoldBg),
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Icon(imageVector = Icons.Default.Call, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(14.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Line 2", fontSize = 11.sp, color = MetallicGold)
-                    }
+                        Button(
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
+                                intent.putExtra(Intent.EXTRA_SUBJECT, "Jewellery Manufacturing & Gold Rate Enquiry")
+                                context.startActivity(intent)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = SoftGoldBg),
+                        ) {
+                            Icon(imageVector = Icons.Default.Email, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(14.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(text = "Email", fontSize = 11.sp, color = MetallicGold)
+                        }
 
-                    Button(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$email"))
-                            intent.putExtra(Intent.EXTRA_SUBJECT, "Jewellery Manufacturing & Gold Rate Enquiry")
-                            context.startActivity(intent)
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = SoftGoldBg),
-                    ) {
-                        Icon(imageVector = Icons.Default.Email, contentDescription = null, tint = MetallicGold, modifier = Modifier.size(14.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Email", fontSize = 11.sp, color = MetallicGold)
-                    }
-
-                    Button(
-                        onClick = {
-                            val textMsg = Uri.encode("Hello BJ JEWELLERS, I would like to enquire about gold rates and jewellery manufacturing.")
-                            val uri = Uri.parse("https://wa.me/918825425541?text=$textMsg")
-                            val intent = Intent(Intent.ACTION_VIEW, uri)
-                            context.startActivity(intent)
-                        },
-                        modifier = Modifier.weight(1.1f),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = BullionGreen),
-                    ) {
-                        Text(text = "WhatsApp", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        Button(
+                            onClick = {
+                                val textMsg = Uri.encode("Hello BJ JEWELLERS, I would like to enquire about gold rates and jewellery manufacturing.")
+                                val uri = Uri.parse("https://wa.me/918825425541?text=$textMsg")
+                                val intent = Intent(Intent.ACTION_VIEW, uri)
+                                context.startActivity(intent)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = BullionGreen),
+                        ) {
+                            Text(text = "WhatsApp", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -464,19 +501,22 @@ fun AboutBjJewellersScreen() {
                     color = TextOnSurface,
                 )
                 Text(
-                    text = "Version 1.0.0 (Production Build) • Coimbatore Hub",
+                    text = "Version $appVersionName (Build $appVersionCode) • Coimbatore Hub",
                     fontSize = 10.sp,
                     color = TextSecondarySlate,
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(32.dp))
     }
+}
 
     // Full Screen Zoomable MSME Certificate Dialog
     if (showCertificateDialog) {
         Dialog(
             onDismissRequest = { showCertificateDialog = false },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         ) {
             var scale by remember { mutableFloatStateOf(1f) }
             var offsetX by remember { mutableFloatStateOf(0f) }
@@ -491,6 +531,7 @@ fun AboutBjJewellersScreen() {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(16.dp)
                         .align(Alignment.TopCenter),
                     horizontalArrangement = Arrangement.SpaceBetween,
