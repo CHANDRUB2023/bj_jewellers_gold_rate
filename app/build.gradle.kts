@@ -46,7 +46,7 @@ android {
             buildConfigField("String", "BASE_URL", "\"http://localhost:8000/\"")
         }
         release {
-            buildConfigField("String", "BASE_URL", "\"https://bj-jewellers.onrender.com/\"")
+            buildConfigField("String", "BASE_URL", "\"https://bj-jewellers-gold-rate.onrender.com/\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
