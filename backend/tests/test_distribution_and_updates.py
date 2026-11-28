@@ -88,13 +88,13 @@ def test_app_update_check_and_manifest_signature():
 def test_app_update_detection_logic():
     db = SessionLocal()
     try:
-        # Register a v1.1.0 with a new higher version_code (e.g. 4)
-        release_v4 = AppUpdateService.register_release(
+        # Register a test release with a higher version_code (e.g. 999)
+        release_v999 = AppUpdateService.register_release(
             db=db,
-            version_name="1.1.0",
-            version_code=4,
+            version_name="1.1.0-test",
+            version_code=999,
             release_notes="New manufacturing order tracking feature.",
-            apk_filename="bj-jewellers-v1.1.0.apk",
+            apk_filename="bj-jewellers-v1.1.0-test.apk",
             apk_sha256="abcd1234ef0123456789abcdef0123456789abcdef0123456789abcdef012345",
             apk_size_bytes=1600000,
             signing_cert_fingerprint="47:5D:9C:27:EF:4C:73:57:64:B4:83:85:45:C7:17:0A:18:4A:3D:67:FF:60:5D:D0:46:1D:81:4C:98:2A:E7:DF",
@@ -106,19 +106,19 @@ def test_app_update_detection_logic():
         assert res.status_code == 200
         manifest = res.json()
         assert manifest["update_available"] is True
-        assert manifest["latest_version_code"] == 4
-        assert manifest["latest_version_name"] == "1.1.0"
-        assert manifest["download_url"].startswith("/download/apk")
+        assert manifest["latest_version_code"] == 999
+        assert manifest["latest_version_name"] == "1.1.0-test"
+        assert "/download/apk" in manifest["download_url"]
 
     finally:
-        # Clean up test release so production v1.0.2 (Build 3) remains latest
-        db.query(AppRelease).filter(AppRelease.version_code == 4).delete()
+        # Clean up test release so production releases remain intact
+        db.query(AppRelease).filter(AppRelease.version_code == 999).delete()
         db.commit()
         db.close()
 
 def test_anti_downgrade_detection():
-    # If client sends a version code higher than server latest (e.g., version 99)
-    res = client.get("/api/v1/app/check-update?current_version_code=99")
+    # If client sends a version code higher than server latest (e.g., version 9999)
+    res = client.get("/api/v1/app/check-update?current_version_code=9999")
     assert res.status_code == 200
     manifest = res.json()
     assert manifest["is_unsupported_downgrade"] is True

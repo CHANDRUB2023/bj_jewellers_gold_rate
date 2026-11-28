@@ -445,7 +445,12 @@ fun SettingsScreen() {
                 Button(
                     onClick = {
                         showUpdateDialog = false
-                        val url = manifest.downloadUrl.ifBlank { "https://bj-jewellers-gold-rate.onrender.com/download/apk" }
+                        val rawUrl = manifest.downloadUrl.ifBlank { "https://bj-jewellers-gold-rate.onrender.com/download/apk" }
+                        val url = if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
+                            rawUrl
+                        } else {
+                            "https://bj-jewellers-gold-rate.onrender.com" + if (rawUrl.startsWith("/")) rawUrl else "/$rawUrl"
+                        }
                         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
                         }
