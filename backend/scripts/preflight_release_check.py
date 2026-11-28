@@ -17,7 +17,11 @@ import hashlib
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives import hashes, serialization
 
-def preflight_check(version_code: int = 4, version_name: str = "1.0.3"):
+def preflight_check(
+    version_code: int = 5,
+    version_name: str = "1.0.4",
+    expected_sha: str = "b47c20c1d454ba85b8dea281fcedd0e52020d7c704c8cd2dd79fab823c7b78af"
+):
     print(f"\n=======================================================")
     print(f"  BJ JEWELLERS — RELEASE PREFLIGHT VERIFICATION")
     print(f"  Target Release: v{version_name} (Build {version_code})")
@@ -80,7 +84,6 @@ def preflight_check(version_code: int = 4, version_name: str = "1.0.3"):
     # --- CHECK 4: Verify APK Checksum Integrity ---
     print("\n[Check 4/6] Verifying APK SHA-256 Checksum integrity...")
     actual_sha = hashlib.sha256(downloaded_data).hexdigest()
-    expected_sha = "22c10ac127461a3ac184345d6e1cb87acfcdfcf0ebc7c935d0f15de045516bef"
     print(f"  Downloaded APK Size: {len(downloaded_data):,} bytes")
     print(f"  Downloaded APK SHA:  {actual_sha}")
     if actual_sha.lower() == expected_sha.lower():
@@ -88,6 +91,7 @@ def preflight_check(version_code: int = 4, version_name: str = "1.0.3"):
         passed_checks += 1
     else:
         print(f"  -> FAILED: Checksum mismatch! Expected {expected_sha}")
+        return False
         return False
 
     # --- CHECK 5: Verify Asymmetric RSA-2048 Update Manifest Signature ---

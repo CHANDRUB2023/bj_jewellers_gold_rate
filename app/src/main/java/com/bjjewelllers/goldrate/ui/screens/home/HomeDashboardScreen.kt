@@ -1,8 +1,6 @@
 package com.bjjewelllers.goldrate.ui.screens.home
 
 import java.util.Locale
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -97,7 +95,6 @@ fun HomeDashboardScreen(
 
     val rates by BullionRepository.homeRatesFlow.collectAsState()
     val globals by BullionRepository.globalCommoditiesFlow.collectAsState()
-    val sellingConfigs by BullionRepository.sellingRateConfigsFlow.collectAsState()
     val associationRates by BullionRepository.associationRatesFlow.collectAsState()
     val cbeRates by BullionRepository.coimbatoreRatesFlow.collectAsState()
     val localRates by BullionRepository.localBullionRatesFlow.collectAsState()
@@ -107,40 +104,6 @@ fun HomeDashboardScreen(
     val isConnected by BullionRepository.isBackendConnectedFlow.collectAsState()
     val lastUpdated by BullionRepository.lastUpdatedTimeFlow.collectAsState()
     val isFreshMarket = isConnected && (rates.any { it.isLive } || globals.any { it.isLive })
-
-    val gold24k = rates.find { it.title.contains("24K") } ?: rates.getOrNull(0) ?: BullionRepository.getHomeGoldRates()[0]
-    val gold22k = rates.find { it.title.contains("22K") } ?: rates.getOrNull(1) ?: BullionRepository.getHomeGoldRates()[1]
-    val gold18k = rates.find { it.title.contains("18K") } ?: rates.getOrNull(2) ?: BullionRepository.getHomeGoldRates()[2]
-    val silver999 = rates.find { it.title.contains("Silver") } ?: rates.getOrNull(3) ?: BullionRepository.getHomeGoldRates()[3]
-
-    // Flash animation states for selling rates (600ms SLN Bullion style)
-    val is24kFlashing = remember(gold24k.lastPriceChangeEpoch) {
-        gold24k.lastPriceChangeEpoch > 0 && (System.currentTimeMillis() - gold24k.lastPriceChangeEpoch) < 600
-    }
-    val target24kBg = when {
-        is24kFlashing && gold24k.deltaDirection == PriceDeltaDirection.UP -> BullionGreen.copy(alpha = 0.28f)
-        is24kFlashing && gold24k.deltaDirection == PriceDeltaDirection.DOWN -> MarketRed.copy(alpha = 0.28f)
-        else -> SurfaceLowest
-    }
-    val animated24kBg by animateColorAsState(
-        targetValue = target24kBg,
-        animationSpec = tween(durationMillis = if (is24kFlashing) 150 else 450),
-        label = "gold24kFlash",
-    )
-
-    val is22kFlashing = remember(gold22k.lastPriceChangeEpoch) {
-        gold22k.lastPriceChangeEpoch > 0 && (System.currentTimeMillis() - gold22k.lastPriceChangeEpoch) < 600
-    }
-    val target22kBg = when {
-        is22kFlashing && gold22k.deltaDirection == PriceDeltaDirection.UP -> BullionGreen.copy(alpha = 0.28f)
-        is22kFlashing && gold22k.deltaDirection == PriceDeltaDirection.DOWN -> MarketRed.copy(alpha = 0.28f)
-        else -> SurfaceLowest
-    }
-    val animated22kBg by animateColorAsState(
-        targetValue = target22kBg,
-        animationSpec = tween(durationMillis = if (is22kFlashing) 150 else 450),
-        label = "gold22kFlash",
-    )
 
     Box(
         modifier = Modifier
@@ -273,20 +236,7 @@ fun HomeDashboardScreen(
             )
 
             // =========================================================================
-            // SECTION G: BJ JEWELLERS SELLING RATES (Factory Rates Per Gram + Making + GST)
-            // =========================================================================
-            BjSellingRatesSection(
-                gold24k = gold24k,
-                gold22k = gold22k,
-                gold18k = gold18k,
-                silver999 = silver999,
-                sellingConfigs = sellingConfigs,
-                animated24kBg = animated24kBg,
-                animated22kBg = animated22kBg,
-            )
-
-            // =========================================================================
-            // SECTION H: AI MARKET OUTLOOK SUMMARY CARD (RandomForest / Walk-Forward)
+            // SECTION G: AI MARKET OUTLOOK SUMMARY CARD (RandomForest / Walk-Forward)
             // =========================================================================
             AiMarketOutlookSummaryCard(
                 aiOutlook = aiOutlook,
@@ -294,7 +244,7 @@ fun HomeDashboardScreen(
             )
 
             // =========================================================================
-            // SECTION I: DASHBOARD FOOTER
+            // SECTION H: DASHBOARD FOOTER
             // =========================================================================
             DashboardFooter(
                 lastUpdated = lastUpdated,
@@ -1004,72 +954,7 @@ private fun McxRowItem(
     }
 }
 
-@Composable
-private fun BjSellingRatesSection(
-    gold24k: com.bjjewelllers.goldrate.data.model.GoldRateItem,
-    gold22k: com.bjjewelllers.goldrate.data.model.GoldRateItem,
-    gold18k: com.bjjewelllers.goldrate.data.model.GoldRateItem,
-    silver999: com.bjjewelllers.goldrate.data.model.GoldRateItem,
-    sellingConfigs: List<com.bjjewelllers.goldrate.data.remote.SellingRateConfigDto>,
-    animated24kBg: Color,
-    animated22kBg: Color,
-) {
-    SectionTitle(
-        title = "BJ JEWELLERS SELLING RATES",
-        subtitle = "Admin-Approved Factory Selling Rates (Per Gram) with Making & GST",
-    )
 
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(10.dp),
-        colors = CardDefaults.cardColors(containerColor = SurfaceLowest),
-        border = BorderStroke(1.dp, CardBorderStroke),
-    ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            // Header Row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(SurfaceContainerLow, RoundedCornerShape(6.dp))
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("METAL / PURITY", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextSecondarySlate, modifier = Modifier.weight(1.4f))
-                Text("RATE / GRAM", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextSecondarySlate, modifier = Modifier.weight(1.1f), textAlign = TextAlign.End)
-                Text("MAKING", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextSecondarySlate, modifier = Modifier.weight(0.9f), textAlign = TextAlign.End)
-                Text("GST", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TextSecondarySlate, modifier = Modifier.weight(0.7f), textAlign = TextAlign.End)
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Gold 24K
-            val p24g = if (gold24k.priceInr > 0) gold24k.priceInr / 10.0 else 10835.80
-            val s24 = sellingConfigs.find { it.purity == "24K" }
-            DailyRateTableRow("Gold 24K (999)", "₹ ${String.format(Locale.getDefault(), "%,.1f", p24g)}", "${s24?.makingChargePercent ?: 0.0}%", "3%", animated24kBg)
-
-            HorizontalDivider(color = CardBorderStroke.copy(alpha = 0.4f), modifier = Modifier.padding(vertical = 4.dp))
-
-            // Gold 22K
-            val p22g = if (gold22k.priceInr > 0) gold22k.priceInr / 10.0 else 9932.82
-            val s22 = sellingConfigs.find { it.purity == "22K" }
-            DailyRateTableRow("Gold 22K (916)", "₹ ${String.format(Locale.getDefault(), "%,.1f", p22g)}", "${s22?.makingChargePercent ?: 8.0}%", "3%", animated22kBg)
-
-            HorizontalDivider(color = CardBorderStroke.copy(alpha = 0.4f), modifier = Modifier.padding(vertical = 4.dp))
-
-            // Gold 18K
-            val p18g = if (gold18k.priceInr > 0) gold18k.priceInr / 10.0 else 8126.85
-            val s18 = sellingConfigs.find { it.purity == "18K" }
-            DailyRateTableRow("Gold 18K (750)", "₹ ${String.format(Locale.getDefault(), "%,.1f", p18g)}", "${s18?.makingChargePercent ?: 10.0}%", "3%")
-
-            HorizontalDivider(color = CardBorderStroke.copy(alpha = 0.4f), modifier = Modifier.padding(vertical = 4.dp))
-
-            // Silver
-            val pSilvg = if (silver999.priceInr > 0) silver999.priceInr / 1000.0 else 128.92
-            val sSilv = sellingConfigs.find { it.purity == "999" && it.metal == "SILVER" }
-            DailyRateTableRow("Silver (999 Purity)", "₹ ${String.format(Locale.getDefault(), "%,.1f", pSilvg)}", "${sSilv?.makingChargePercent ?: 5.0}%", "3%")
-        }
-    }
-}
 
 @Composable
 private fun AiMarketOutlookSummaryCard(
@@ -1442,58 +1327,7 @@ private fun SectionTitle(title: String, subtitle: String) {
     }
 }
 
-@Composable
-private fun DailyRateTableRow(
-    title: String,
-    rate: String,
-    making: String,
-    gst: String,
-    backgroundColor: Color = SurfaceLowest,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(backgroundColor, RoundedCornerShape(4.dp))
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            title,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = TextOnSurface,
-            modifier = Modifier.weight(1.3f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            rate,
-            fontSize = 12.5.sp,
-            fontWeight = FontWeight.Bold,
-            color = MetallicGold,
-            modifier = Modifier.weight(1.1f),
-            textAlign = TextAlign.End,
-            maxLines = 1,
-        )
-        Text(
-            making,
-            fontSize = 11.sp,
-            color = TextSecondarySlate,
-            modifier = Modifier.weight(0.8f),
-            textAlign = TextAlign.End,
-            maxLines = 1,
-        )
-        Text(
-            gst,
-            fontSize = 11.sp,
-            color = TextSecondarySlate,
-            modifier = Modifier.weight(0.6f),
-            textAlign = TextAlign.End,
-            maxLines = 1,
-        )
-    }
-}
+
 
 @Composable
 private fun InternationalCard(

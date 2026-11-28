@@ -13,7 +13,7 @@ from app.db.models import AppRelease, DownloadInvitation, SecurityAuditLog
 router = APIRouter(tags=["Public & Private Distribution"])
 
 GITHUB_RELEASE_DOWNLOAD_BASE = "https://github.com/CHANDRUB2023/bj-jewellers-releases/releases/download"
-FALLBACK_APK_DOWNLOAD_URL = "https://github.com/CHANDRUB2023/bj-jewellers-releases/releases/download/v1.0.3/bj-jewellers-v1.0.3.apk"
+FALLBACK_APK_DOWNLOAD_URL = "https://github.com/CHANDRUB2023/bj-jewellers-releases/releases/download/v1.0.4/bj-jewellers-v1.0.4.apk"
 
 @router.get("/api/v1/distribution/authorize")
 async def authorize_download_legacy(
@@ -36,6 +36,7 @@ async def authorize_download_legacy(
 
 @router.get("/download/apk")
 @router.head("/download/apk")
+@router.get("/download/bj-jewellers-v1.0.4.apk")
 @router.get("/download/bj-jewellers-v1.0.3.apk")
 @router.get("/download/bj-jewellers-v1.0.2.apk")
 @router.get("/download/bj-jewellers-latest.apk")
