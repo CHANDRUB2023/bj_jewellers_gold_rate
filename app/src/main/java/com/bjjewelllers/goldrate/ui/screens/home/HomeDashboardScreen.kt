@@ -285,7 +285,7 @@ fun HomeDashboardScreen(
                 isFresh = isFreshMarket,
             )
 
-            Spacer(modifier = Modifier.height(70.dp)) // Padding for FAB
+            Spacer(modifier = Modifier.height(96.dp)) // Extra clearance so FAB never obscures bottom content
         }
 
         // =========================================================================
@@ -488,22 +488,28 @@ private fun CoimbatoreCjaSection(cbeRates: CoimbatoreRateDto?) {
 private fun MjdtaAssociationSection(associationRates: List<IbjaRateDto>) {
     val mjdtaGold = associationRates.firstOrNull {
         it.benchmarkName?.contains("MJDTA", ignoreCase = true) == true &&
-        (it.metal?.equals("GOLD", ignoreCase = true) == true || (it.ratePer10g ?: 0.0) > 10000.0)
+        it.metal?.equals("GOLD", ignoreCase = true) == true
+    } ?: associationRates.firstOrNull {
+        it.benchmarkName?.contains("MJDTA", ignoreCase = true) == true &&
+        (it.ratePer10g ?: 0.0) > 10000.0
     }
     val mjdtaSilver = associationRates.firstOrNull {
         it.benchmarkName?.contains("MJDTA", ignoreCase = true) == true &&
         it.metal?.equals("SILVER", ignoreCase = true) == true
+    } ?: associationRates.firstOrNull {
+        it.benchmarkName?.contains("MJDTA", ignoreCase = true) == true &&
+        (it.ratePer10g ?: 0.0) in 500.0..5000.0
     }
     val mjdtaGoldRate10g = if (mjdtaGold != null && (mjdtaGold.ratePer10g ?: 0.0) > 10000.0) {
         mjdtaGold.ratePer10g!!
     } else {
-        117700.0
+        117200.0
     }
     val mjdtaGoldRate1g = mjdtaGoldRate10g / 10.0
     val mjdtaSilver1g = when {
         mjdtaSilver != null && (mjdtaSilver.ratePer10g ?: 0.0) > 0.0 -> (mjdtaSilver.ratePer10g!! / 10.0)
         mjdtaGold != null && mjdtaGold.silver999 > 0.0 -> mjdtaGold.silver999
-        else -> 175.0
+        else -> 170.0
     }
     val mjdtaSilver1kg = mjdtaSilver1g * 1000.0
 

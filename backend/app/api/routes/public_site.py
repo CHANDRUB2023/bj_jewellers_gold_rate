@@ -1296,22 +1296,12 @@ async def public_landing_page(request: Request, db: Session = Depends(get_db)):
 async def screenshots_legacy_redirect():
     return RedirectResponse(url="/", status_code=301)
 
-@router.get("/privacy-policy", response_class=HTMLResponse)
-async def privacy_policy_page():
-    policy_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "PRIVACY_POLICY.md")
-    content = ""
-    if os.path.exists(policy_path):
-        with open(policy_path, "r", encoding="utf-8") as f:
-            content = f.read()
-
-    import html as html_lib
-    escaped = html_lib.escape(content).replace("\n", "<br>")
-    return HTMLResponse(content=f"""<!DOCTYPE html>
+PRIVACY_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy | BJ JEWELLERS</title>
+  <title>Privacy Policy | BJ JEWELLERS — Balamurugan Jewel Manufacturers</title>
   <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
@@ -1320,87 +1310,456 @@ async def privacy_policy_page():
   <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
   <link rel="manifest" href="/static/site.webmanifest">
   <meta name="theme-color" content="#0B1728">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {{
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: #0B1728;
-      color: #F8FAFC;
-      padding: 40px 24px;
-      max-width: 850px;
-      margin: 0 auto;
+      color: #E2E8F0;
       line-height: 1.7;
-    }}
-    a {{ color: #FFD078; text-decoration: none; font-weight: 600; }}
-    a:hover {{ text-decoration: underline; }}
-    h1,h2,h3 {{ color: #FFD078; font-family: 'Cinzel', serif; margin-top: 28px; }}
-    pre {{
-      white-space: pre-wrap;
+      padding: 0 16px 60px;
+    }
+    header {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1E3352;
+    }
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #FFD078;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+    }
+    .back-btn {
+      color: #FFD078;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border: 1px solid #334E68;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .back-btn:hover {
+      background: #1E3352;
+      border-color: #FFD078;
+    }
+    main {
+      max-width: 900px;
+      margin: 40px auto 0;
       background: #14243B;
-      padding: 24px;
-      border-radius: 12px;
       border: 1px solid #1E3352;
-      font-family: inherit;
-      font-size: 14px;
-    }}
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    h1 {
+      font-family: 'Cinzel', serif;
+      color: #FFD078;
+      font-size: 2rem;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+    .meta-bar {
+      font-size: 0.85rem;
+      color: #94A3B8;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #1E3352;
+    }
+    h2 {
+      font-family: 'Cinzel', serif;
+      color: #F8FAFC;
+      font-size: 1.25rem;
+      margin-top: 32px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: #FFD078;
+      border-radius: 2px;
+    }
+    p { margin-bottom: 16px; color: #CBD5E1; font-size: 0.95rem; }
+    ul { margin: 0 0 20px 20px; color: #CBD5E1; font-size: 0.95rem; }
+    li { margin-bottom: 8px; }
+    strong { color: #F8FAFC; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      background: rgba(255, 208, 120, 0.12);
+      color: #FFD078;
+      border: 1px solid rgba(255, 208, 120, 0.3);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .info-card {
+      background: #0B1728;
+      border: 1px solid #1E3352;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .info-item {
+      font-size: 0.9rem;
+    }
+    .info-label {
+      color: #94A3B8;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .info-val {
+      color: #F8FAFC;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    footer {
+      max-width: 900px;
+      margin: 40px auto 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748B;
+      border-top: 1px solid #1E3352;
+      padding-top: 24px;
+    }
+    footer a { color: #FFD078; text-decoration: none; margin: 0 8px; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <p style="margin-bottom:20px;"><a href="/">← Return to BJ JEWELLERS</a></p>
-  <pre>{escaped}</pre>
+  <header>
+    <a href="/" class="brand-link">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><path d="M20 2L37 12V28L20 38L3 28V12L20 2Z" stroke="#FFD078" stroke-width="2" fill="rgba(255,208,120,0.1)"/><text x="20" y="26" text-anchor="middle" font-family="'Cinzel', serif" font-weight="800" font-size="14" fill="#FFD078">BJ</text></svg>
+      <span>BJ JEWELLERS</span>
+    </a>
+    <a href="/" class="back-btn">← Back to Home</a>
+  </header>
+
+  <main>
+    <h1>Privacy Policy</h1>
+    <div class="meta-bar">
+      <span>Official Privacy Statement</span> • <span>Last Updated: November 28, 2026</span> • <span>Effective Date: November 28, 2026</span>
+    </div>
+
+    <p>This Privacy Policy describes how <strong>BALAMURUGAN JEWEL MANUFACTURERS</strong> (operating under the trade name <strong>BJ JEWELLERS</strong>) handles information collected through our Android mobile application ("BJ JEWELLERS", "App") and official web services.</p>
+
+    <div class="info-card">
+      <div class="info-label">Registered Enterprise Information</div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-label">Enterprise Name</div><div class="info-val">BALAMURUGAN JEWEL MANUFACTURERS</div></div>
+        <div class="info-item"><div class="info-label">Trade Brand</div><div class="info-val">BJ JEWELLERS</div></div>
+        <div class="info-item"><div class="info-label">MSME Udyam Reg.</div><div class="info-val">UDYAM-TN-03-0020333</div></div>
+        <div class="info-item"><div class="info-label">NIC Code</div><div class="info-val">32111 (Jewellery Manufacture)</div></div>
+        <div class="info-item"><div class="info-label">Established</div><div class="info-val">2010 (16 Years of Excellence)</div></div>
+        <div class="info-item"><div class="info-label">Registered City</div><div class="info-val">Coimbatore, Tamil Nadu, India</div></div>
+      </div>
+    </div>
+
+    <h2>1. Information We Do NOT Collect</h2>
+    <p>BJ JEWELLERS is designed strictly as a high-utility commercial market monitoring tool for wholesale jewellery manufacturers, goldsmiths, and jewellery retail partners. We strictly respect user privacy:</p>
+    <ul>
+      <li><strong>No Personal Identity Information:</strong> We do not ask for or collect names, personal email addresses, phone contacts, or government IDs during public usage.</li>
+      <li><strong>No Location Tracking:</strong> We do not access or request GPS, fine location, or coarse location permissions.</li>
+      <li><strong>No Device Storage or Media Access:</strong> The app does not access photos, media, files, storage, contacts, or microphones.</li>
+      <li><strong>No Financial or Payment Data:</strong> No payment processing, banking credentials, or credit/debit card numbers are ever processed or requested.</li>
+      <li><strong>Zero Advertising Trackers:</strong> We do not display third-party advertisements or embed analytics SDKs (e.g., Google AdMob, Facebook Pixel, Unity Ads).</li>
+    </ul>
+
+    <h2>2. Device Activation & Cryptographic Security</h2>
+    <p>BJ JEWELLERS utilizes a private wholesale device activation model:</p>
+    <ul>
+      <li><strong>Cryptographic Device Identifier:</strong> During device activation, an anonymous hardware-derived public key identifier (<span class="badge">device_id</span>) is transmitted to verify that the device holds an authorized invitation. This identifier is cryptographically hashed and contains no personal identity.</li>
+      <li><strong>Revocation & Deactivation:</strong> If a registered device is retired, the owner can revoke its access from the secure owner portal. No residual personal data is retained.</li>
+    </ul>
+
+    <h2>3. Automated Server Security & Operational Logs</h2>
+    <p>To deliver real-time Coimbatore Jewellers Association (CJA), Chennai (MJDTA), and national bullion benchmark rates, the application communicates securely with our production backend:</p>
+    <ul>
+      <li><strong>Transport Security:</strong> All communications use encrypted TLS 1.3 / HTTPS connections with cleartext HTTP disabled.</li>
+      <li><strong>Security Audit Logging:</strong> Standard technical request metadata (such as masked client IP address, request timestamp, and API endpoint accessed) is recorded in server access logs strictly for rate limiting, anti-DDoS protection, and firewall security.</li>
+      <li><strong>Log Retention Policy:</strong> Operational security logs are automatically purged on a rolling <strong>30-day rotation schedule</strong>.</li>
+      <li><strong>Client-Side Local Storage:</strong> User preferences (such as selected calculation units and theme modes) are stored strictly locally on the device using Android SharedPreferences and are never transmitted to external servers.</li>
+    </ul>
+
+    <h2>4. Market Data & AI Market Outlook Disclaimer</h2>
+    <p>Live spot prices, historical trend charts, and the 24-Hour / 7-Day Market Outlook provided in this application are strictly for manufacturing, trade, and informational reference:</p>
+    <ul>
+      <li><strong>Algorithmic Forecasts:</strong> The AI Market Outlook utilizes algorithmic time-series analysis (RandomForest and walk-forward validation). It provides technical projections, <strong>not guaranteed financial forecasts or investment advice</strong>.</li>
+      <li><strong>Independent Verification:</strong> Users are advised to independently verify spot prices with official association benchmark sources before committing to high-value wholesale transactions.</li>
+    </ul>
+
+    <h2>5. Children's Privacy</h2>
+    <p>Our application is intended exclusively for commercial jewellery business operations and does not address or serve individuals under the age of 18.</p>
+
+    <h2>6. Contact & Enterprise Address</h2>
+    <p>For any privacy inquiries, clarifications, or enterprise verification, please contact us directly:</p>
+    <div class="info-card">
+      <p style="margin-bottom:8px;"><strong>BALAMURUGAN JEWEL MANUFACTURERS (BJ JEWELLERS)</strong></p>
+      <p style="margin-bottom:6px;">No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park,<br>Coimbatore, Tamil Nadu, 641001, India</p>
+      <p style="margin-bottom:6px;"><strong>Phone Lines:</strong> <a href="tel:+919994911233" style="color:#FFD078;">+91 9994911233</a> / <a href="tel:+918825425541" style="color:#FFD078;">+91 8825425541</a></p>
+      <p style="margin-bottom:0;"><strong>Official WhatsApp:</strong> <a href="https://wa.me/918825425541" target="_blank" style="color:#FFD078;">+91 8825425541</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 BALAMURUGAN JEWEL MANUFACTURERS. All rights reserved.</p>
+    <p style="margin-top:8px;">
+      <a href="/">Home</a> •
+      <a href="/privacy-policy">Privacy Policy</a> •
+      <a href="/terms">Terms & Conditions</a> •
+      <a href="/download">Download APK</a>
+    </p>
+  </footer>
 </body>
-</html>""")
+</html>
+"""
+
+TERMS_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms & Conditions | BJ JEWELLERS — Balamurugan Jewel Manufacturers</title>
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
+  <link rel="manifest" href="/static/site.webmanifest">
+  <meta name="theme-color" content="#0B1728">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0B1728;
+      color: #E2E8F0;
+      line-height: 1.7;
+      padding: 0 16px 60px;
+    }
+    header {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1E3352;
+    }
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #FFD078;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.05em;
+    }
+    .back-btn {
+      color: #FFD078;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border: 1px solid #334E68;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+    .back-btn:hover {
+      background: #1E3352;
+      border-color: #FFD078;
+    }
+    main {
+      max-width: 900px;
+      margin: 40px auto 0;
+      background: #14243B;
+      border: 1px solid #1E3352;
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    h1 {
+      font-family: 'Cinzel', serif;
+      color: #FFD078;
+      font-size: 2rem;
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+    .meta-bar {
+      font-size: 0.85rem;
+      color: #94A3B8;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #1E3352;
+    }
+    h2 {
+      font-family: 'Cinzel', serif;
+      color: #F8FAFC;
+      font-size: 1.25rem;
+      margin-top: 32px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: #FFD078;
+      border-radius: 2px;
+    }
+    p { margin-bottom: 16px; color: #CBD5E1; font-size: 0.95rem; }
+    ul { margin: 0 0 20px 20px; color: #CBD5E1; font-size: 0.95rem; }
+    li { margin-bottom: 8px; }
+    strong { color: #F8FAFC; }
+    .callout {
+      background: rgba(255, 208, 120, 0.08);
+      border-left: 4px solid #FFD078;
+      border-radius: 0 8px 8px 0;
+      padding: 16px;
+      margin: 20px 0;
+      font-size: 0.92rem;
+      color: #F8FAFC;
+    }
+    .info-card {
+      background: #0B1728;
+      border: 1px solid #1E3352;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    footer {
+      max-width: 900px;
+      margin: 40px auto 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #64748B;
+      border-top: 1px solid #1E3352;
+      padding-top: 24px;
+    }
+    footer a { color: #FFD078; text-decoration: none; margin: 0 8px; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="brand-link">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><path d="M20 2L37 12V28L20 38L3 28V12L20 2Z" stroke="#FFD078" stroke-width="2" fill="rgba(255,208,120,0.1)"/><text x="20" y="26" text-anchor="middle" font-family="'Cinzel', serif" font-weight="800" font-size="14" fill="#FFD078">BJ</text></svg>
+      <span>BJ JEWELLERS</span>
+    </a>
+    <a href="/" class="back-btn">← Back to Home</a>
+  </header>
+
+  <main>
+    <h1>Terms & Conditions</h1>
+    <div class="meta-bar">
+      <span>Terms of Service & Usage Agreement</span> • <span>Last Updated: November 28, 2026</span> • <span>Effective Date: November 28, 2026</span>
+    </div>
+
+    <p>Welcome to <strong>BJ JEWELLERS</strong>, provided and operated by <strong>BALAMURUGAN JEWEL MANUFACTURERS</strong> ("we", "us", "our"), a registered Micro Enterprise established in 2010 in Coimbatore, Tamil Nadu, India (MSME Registration: <strong>UDYAM-TN-03-0020333</strong>, NIC Code: <strong>32111</strong>).</p>
+
+    <div class="callout">
+      By downloading, installing, accessing, or activating the BJ JEWELLERS Android application or using this website, you agree to be bound by these Terms and Conditions. If you do not agree with these terms, please refrain from using the software.
+    </div>
+
+    <h2>1. Scope of the Application</h2>
+    <p>The BJ JEWELLERS mobile application is specialized commercial utility software engineered for gold ornaments manufacturers, goldsmiths, bullion dealers, jewellery retailers, and wholesale clients. The application provides:</p>
+    <ul>
+      <li>Live spot bullion quotes for Coimbatore Jewellers Association (CJA) and Chennai (MJDTA) benchmark rates.</li>
+      <li>National reference benchmark monitoring (IBJA, MCX Spot, Metals.dev).</li>
+      <li>Manufacturing utility calculators (gold purity conversion, wastage calculation, touch purity, making charges, and GST).</li>
+      <li>Historical market trend charts and technical market momentum indicators.</li>
+      <li>Offline calculation capability with automated data caching.</li>
+    </ul>
+
+    <h2>2. Absolute Market Risk & No Financial Advice Disclaimer</h2>
+    <p>Precious metal spot rates fluctuate in real-time due to international currency exchanges, central bank monetary policy, import duties, and global bullion market volatility.</p>
+    <ul>
+      <li><strong>Informational Use Only:</strong> All market rates, historical candlestick charts, and pricing data displayed are for trade reference and manufacturing estimation only.</li>
+      <li><strong>AI Market Outlook Disclaimer:</strong> The AI Market Outlook feature provides technical momentum indicators derived algorithmically from historical time-series data. <strong>It does NOT constitute investment, financial, tax, or legal advice.</strong> Neither BJ JEWELLERS nor BALAMURUGAN JEWEL MANUFACTURERS guarantees any future market movement or price direction.</li>
+      <li><strong>Independent Verification:</strong> Users are solely responsible for independently confirming market prices with official association boards before executing physical bullion transactions or legal binding contracts.</li>
+      <li><strong>Limitation of Liability:</strong> BALAMURUGAN JEWEL MANUFACTURERS disclaims any liability for financial losses, lost profits, or business damages resulting from reliance on rate quotes or technical calculations.</li>
+    </ul>
+
+    <h2>3. Authorized Device Activation & Private Distribution</h2>
+    <p>The application is distributed as a signed APK for private enterprise access:</p>
+    <ul>
+      <li>Access to live rates and server synchronization requires activation with an authorized business activation key.</li>
+      <li>Activation binds cryptographically to an authorized device. Users must not attempt to duplicate, bypass, or crack the device authentication protocol.</li>
+      <li>We reserve the right to revoke or suspend device activations found to be in violation of security policies or unauthorized distribution.</li>
+    </ul>
+
+    <h2>4. Intellectual Property & Prohibited Use</h2>
+    <ul>
+      <li>All trademarks, logos, brand names, visual interfaces, UI styling, and software algorithms are the proprietary property of BALAMURUGAN JEWEL MANUFACTURERS.</li>
+      <li>Association names (CJA, MJDTA, IBJA, MCX) belong to their respective statutory and trade organizations and are referenced strictly for comparative trade attribution.</li>
+      <li>You agree not to reverse-engineer, decompile, crawl, or scrape backend APIs or disrupt service infrastructure.</li>
+    </ul>
+
+    <h2>5. Governing Law & Jurisdiction</h2>
+    <p>These Terms and Conditions shall be governed by and construed in accordance with the laws of the <strong>Republic of India</strong>. Any dispute or claim arising out of or in connection with the application, backend services, or these terms shall be subject to the exclusive jurisdiction of the competent courts in <strong>Coimbatore, Tamil Nadu, India</strong>.</p>
+
+    <h2>6. Contact Details</h2>
+    <div class="info-card">
+      <p style="margin-bottom:8px;"><strong>BALAMURUGAN JEWEL MANUFACTURERS (BJ JEWELLERS)</strong></p>
+      <p style="margin-bottom:6px;">No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park,<br>Coimbatore, Tamil Nadu, 641001, India</p>
+      <p style="margin-bottom:6px;"><strong>Phone Lines:</strong> <a href="tel:+919994911233" style="color:#FFD078;">+91 9994911233</a> / <a href="tel:+918825425541" style="color:#FFD078;">+91 8825425541</a></p>
+      <p style="margin-bottom:0;"><strong>WhatsApp Support:</strong> <a href="https://wa.me/918825425541" target="_blank" style="color:#FFD078;">+91 8825425541</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 BALAMURUGAN JEWEL MANUFACTURERS. All rights reserved.</p>
+    <p style="margin-top:8px;">
+      <a href="/">Home</a> •
+      <a href="/privacy-policy">Privacy Policy</a> •
+      <a href="/terms">Terms & Conditions</a> •
+      <a href="/download">Download APK</a>
+    </p>
+  </footer>
+</body>
+</html>
+"""
+
+@router.get("/privacy", response_class=HTMLResponse)
+@router.get("/privacy-policy", response_class=HTMLResponse)
+async def privacy_policy_page():
+    return HTMLResponse(content=PRIVACY_HTML)
 
 @router.get("/terms", response_class=HTMLResponse)
 @router.get("/terms-and-conditions", response_class=HTMLResponse)
 async def terms_page():
-    terms_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__)))), "TERMS_OF_USE.md")
-    content = ""
-    if os.path.exists(terms_path):
-        with open(terms_path, "r", encoding="utf-8") as f:
-            content = f.read()
+    return HTMLResponse(content=TERMS_HTML)
 
-    import html as html_lib
-    escaped = html_lib.escape(content).replace("\n", "<br>")
-    return HTMLResponse(content=f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms & Conditions | BJ JEWELLERS</title>
-  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
-  <link rel="manifest" href="/static/site.webmanifest">
-  <meta name="theme-color" content="#0B1728">
-  <style>
-    body {{
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0B1728;
-      color: #F8FAFC;
-      padding: 40px 24px;
-      max-width: 850px;
-      margin: 0 auto;
-      line-height: 1.7;
-    }}
-    a {{ color: #FFD078; text-decoration: none; font-weight: 600; }}
-    a:hover {{ text-decoration: underline; }}
-    h1,h2,h3 {{ color: #FFD078; font-family: 'Cinzel', serif; margin-top: 28px; }}
-    pre {{
-      white-space: pre-wrap;
-      background: #14243B;
-      padding: 24px;
-      border-radius: 12px;
-      border: 1px solid #1E3352;
-      font-family: inherit;
-      font-size: 14px;
-    }}
-  </style>
-</head>
-<body>
-  <p style="margin-bottom:20px;"><a href="/">← Return to BJ JEWELLERS</a></p>
-  <pre>{escaped}</pre>
-</body>
-</html>""")

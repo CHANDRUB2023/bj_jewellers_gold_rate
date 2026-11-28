@@ -84,6 +84,15 @@ def test_public_website_pages_render():
     assert res_policy.status_code == 200
     assert "Privacy Policy" in res_policy.text
 
+    res_privacy = client.get("/privacy")
+    assert res_privacy.status_code == 200
+    assert "Privacy Policy" in res_privacy.text
+
     res_terms = client.get("/terms")
     assert res_terms.status_code == 200
     assert "Terms" in res_terms.text
+
+    res_terms_cond = client.get("/terms-and-conditions")
+    assert res_terms_cond.status_code == 200
+    assert "Terms" in res_terms_cond.text
+
