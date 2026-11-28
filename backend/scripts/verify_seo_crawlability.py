@@ -136,10 +136,13 @@ def run_seo_tests():
     check("GSC verification file content correct", r_gsc_exact.text.strip() == f"google-site-verification: google{exact_token}.html")
     check("GSC verification file Content-Type contains text/html", "text/html" in r_gsc_exact.headers.get("content-type", ""))
 
-    sample_token = "4a8b7c6d5e4f3a2b"
-    r_gsc = client.get(f"/google{sample_token}.html")
-    check("GSC dynamic verification file HTTP 200", r_gsc.status_code == 200)
-    check("GSC dynamic verification file content correct", r_gsc.text.strip() == f"google-site-verification: google{sample_token}.html")
+    # Anti-cloaking / anti-hacked-site test: Non-existent verification tokens MUST return 404
+    bogus_token = "randomBogusToken987654321"
+    r_gsc_bogus = client.get(f"/google{bogus_token}.html")
+    check("Non-existent verification file returns HTTP 404 (prevents 'hacked site' flag)", r_gsc_bogus.status_code == 404)
+
+    # HTML Meta Tag verification check on homepage
+    check("Homepage contains google-site-verification meta tag", f'<meta name="google-site-verification" content="{exact_token}">' in r_home.text)
 
     # 7. Privacy & Security: Noindex on Private / Owner / Admin routes
     print("\n--- 7. Testing Anti-Indexing on Private Routes ---")

@@ -68,8 +68,8 @@ def get_public_html(request: Request, latest_release: AppRelease, page_path: str
     canonical_url = meta["canonical"]
     keywords = meta["keywords"]
 
-    gsc_token = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
-    gsc_meta = f'<meta name="google-site-verification" content="{gsc_token}">' if gsc_token else '<!-- Google Search Console verification meta tag: Set GOOGLE_SITE_VERIFICATION env var or use HTML file verification -->'
+    gsc_token = os.environ.get("GOOGLE_SITE_VERIFICATION", "fdb4ceb2c6637fa1")
+    gsc_meta = f'<meta name="google-site-verification" content="{gsc_token}">'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
