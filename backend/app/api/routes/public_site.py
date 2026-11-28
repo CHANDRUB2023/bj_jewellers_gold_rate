@@ -11,10 +11,10 @@ from app.db.models import AppRelease
 router = APIRouter(tags=["Public Website"])
 
 def get_public_html(request: Request, latest_release: AppRelease, page_title: str = "BJ JEWELLERS | Gold & Silver Market Rates") -> str:
-    ver_name = latest_release.version_name if latest_release else "1.0.1"
-    ver_code = latest_release.version_code if latest_release else 2
-    size_mb = f"{latest_release.apk_size_bytes / (1024*1024):.2f} MB" if latest_release else "1.48 MB"
-    rel_date = latest_release.release_date.strftime("%d %b %Y") if latest_release and latest_release.release_date else "27 Nov 2026"
+    ver_name = latest_release.version_name if latest_release else "1.0.2"
+    ver_code = latest_release.version_code if latest_release else 3
+    size_mb = f"{latest_release.apk_size_bytes / (1024*1024):.2f} MB" if latest_release else "1.49 MB"
+    rel_date = latest_release.release_date.strftime("%d %b %Y") if latest_release and latest_release.release_date else "28 Nov 2026"
     download_apk_url = "/download/apk"
 
     return f"""<!DOCTYPE html>

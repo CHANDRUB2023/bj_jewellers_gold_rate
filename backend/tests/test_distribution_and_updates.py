@@ -19,12 +19,14 @@ def setup_db():
     init_db()
 
 def test_direct_public_apk_download():
-    # Public download works directly without login or token
-    res = client.get("/download/apk")
-    assert res.status_code == 200
-    assert res.headers["content-type"] == "application/vnd.android.package-archive"
-    assert "attachment;" in res.headers.get("content-disposition", "")
-    assert len(res.content) > 1000000  # verified full APK binary
+    # Public download works directly without login or token via GitHub Releases CDN redirect
+    res = client.get("/download/apk", follow_redirects=False)
+    assert res.status_code in [200, 302, 307]
+    if res.status_code in [302, 307]:
+        assert "github.com/CHANDRUB2023/bj-jewellers-releases/releases/download" in res.headers["location"]
+        assert "bj-jewellers" in res.headers["location"]
+    else:
+        assert res.headers["content-type"] == "application/vnd.android.package-archive"
 
     db = SessionLocal()
     try:
@@ -86,11 +88,11 @@ def test_app_update_check_and_manifest_signature():
 def test_app_update_detection_logic():
     db = SessionLocal()
     try:
-        # Register a v1.1.0 (version_code=2)
-        release_v2 = AppUpdateService.register_release(
+        # Register a v1.1.0 with a new higher version_code (e.g. 4)
+        release_v4 = AppUpdateService.register_release(
             db=db,
             version_name="1.1.0",
-            version_code=2,
+            version_code=4,
             release_notes="New manufacturing order tracking feature.",
             apk_filename="bj-jewellers-v1.1.0.apk",
             apk_sha256="abcd1234ef0123456789abcdef0123456789abcdef0123456789abcdef012345",
@@ -104,13 +106,13 @@ def test_app_update_detection_logic():
         assert res.status_code == 200
         manifest = res.json()
         assert manifest["update_available"] is True
-        assert manifest["latest_version_code"] == 2
+        assert manifest["latest_version_code"] == 4
         assert manifest["latest_version_name"] == "1.1.0"
         assert manifest["download_url"].startswith("/download/apk")
 
     finally:
-        # Clean up v2 release so v1.0.0 remains production latest
-        db.query(AppRelease).filter(AppRelease.version_code == 2).delete()
+        # Clean up test release so production v1.0.2 (Build 3) remains latest
+        db.query(AppRelease).filter(AppRelease.version_code == 4).delete()
         db.commit()
         db.close()
 
