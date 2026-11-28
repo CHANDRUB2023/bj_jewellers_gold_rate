@@ -1,7 +1,7 @@
 import os
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.orm import Session
 from sqlalchemy import desc
 
@@ -10,74 +10,221 @@ from app.db.models import AppRelease
 
 router = APIRouter(tags=["Public Website"])
 
-def get_public_html(request: Request, latest_release: AppRelease, page_title: str = "BJ JEWELLERS | Gold & Silver Market Rates") -> str:
-    ver_name = latest_release.version_name if latest_release else "1.0.2"
-    ver_code = latest_release.version_code if latest_release else 3
+PAGE_METADATA = {
+    "/": {
+        "title": "BJ Jewellers Coimbatore | Live Gold & Silver Market Rates | Balamurugan Jewel Manufacturers",
+        "description": "Official portal of BJ Jewellers (Balamurugan Jewel Manufacturers), Coimbatore. Live CJA gold rates, Chennai MJDTA rates, MCX bullion, 22K/24K daily market benchmarks, and official Android application.",
+        "canonical": "https://bj-jewellers-gold-rate.onrender.com/",
+        "keywords": "BJ Jewellers, BJ Jewellers Coimbatore, Balamurugan Jewel Manufacturers, BJ Gold Rate, Coimbatore Gold Rate, CJA Gold Rate, Coimbatore Jewellery, Gold Ornaments Manufacturers",
+    },
+    "/features": {
+        "title": "Application Features | BJ Jewellers Coimbatore — Live Gold Rates & Tools",
+        "description": "Explore features of the official BJ JEWELLERS Android app: real-time CJA Coimbatore & Chennai MJDTA gold rates, live MCX candlestick charts, offline gold purity calculator, and AI market outlook.",
+        "canonical": "https://bj-jewellers-gold-rate.onrender.com/features",
+        "keywords": "BJ Jewellers features, Coimbatore gold rate app, gold calculator, MCX gold chart, bullion market outlook",
+    },
+    "/download": {
+        "title": "Download BJ Jewellers Android App APK (v1.0.4) | Official Release",
+        "description": "Download the official BJ Jewellers Android APK (v1.0.4) by Balamurugan Jewel Manufacturers, Coimbatore. Secure, ad-free live gold and silver market rates on your mobile phone.",
+        "canonical": "https://bj-jewellers-gold-rate.onrender.com/download",
+        "keywords": "BJ Jewellers APK, download BJ Jewellers app, Coimbatore gold rate APK, Balamurugan Jewel Manufacturers app",
+    },
+    "/installation-guide": {
+        "title": "Android APK Installation Guide | BJ Jewellers Coimbatore",
+        "description": "Step-by-step installation instructions for the BJ Jewellers Android APK on your mobile phone. Simple guide to allow unknown sources and complete private device activation.",
+        "canonical": "https://bj-jewellers-gold-rate.onrender.com/installation-guide",
+        "keywords": "BJ Jewellers APK install, Android unknown sources install, install gold rate app",
+    },
+    "/about": {
+        "title": "About Balamurugan Jewel Manufacturers | BJ Jewellers Coimbatore",
+        "description": "Learn about Balamurugan Jewel Manufacturers (operating as BJ Jewellers), established wholesale gold ornaments manufacturers located in Sukrawarpettai, Coimbatore (MSME UDYAM-TN-03-0020333).",
+        "canonical": "https://bj-jewellers-gold-rate.onrender.com/about",
+        "keywords": "About BJ Jewellers, Balamurugan Jewel Manufacturers Coimbatore, gold manufacturers Sukrawarpettai, MSME jewellers Coimbatore",
+    },
+    "/contact": {
+        "title": "Contact & Support | BJ Jewellers Coimbatore — Balamurugan Jewel Manufacturers",
+        "description": "Contact BJ Jewellers (Balamurugan Jewel Manufacturers) in Sukrawarpettai, Coimbatore. Call +91 8825425541 or visit our manufacturing hub near Murugan Temple, Gandhi Park.",
+        "canonical": "https://bj-jewellers-gold-rate.onrender.com/contact",
+        "keywords": "Contact BJ Jewellers, BJ Jewellers phone number, Balamurugan Jewel Manufacturers address, Sukrawarpettai jewellery contact",
+    },
+    "/faq": {
+        "title": "Frequently Asked Questions | BJ Jewellers Coimbatore",
+        "description": "Frequently asked questions regarding BJ Jewellers live gold rates, CJA Coimbatore benchmark, offline jewellery calculation, and Android APK installation.",
+        "canonical": "https://bj-jewellers-gold-rate.onrender.com/faq",
+        "keywords": "BJ Jewellers FAQ, Coimbatore gold rate FAQ, CJA gold rate inquiry",
+    },
+}
+
+def get_public_html(request: Request, latest_release: AppRelease, page_path: str = "/", page_title: str | None = None) -> str:
+    ver_name = latest_release.version_name if latest_release else "1.0.4"
+    ver_code = latest_release.version_code if latest_release else 5
     size_mb = f"{latest_release.apk_size_bytes / (1024*1024):.2f} MB" if latest_release else "1.49 MB"
     rel_date = latest_release.release_date.strftime("%d %b %Y") if latest_release and latest_release.release_date else "28 Nov 2026"
     download_apk_url = "/download/apk"
+
+    meta = PAGE_METADATA.get(page_path, PAGE_METADATA["/"])
+    title = page_title or meta["title"]
+    description = meta["description"]
+    canonical_url = meta["canonical"]
+    keywords = meta["keywords"]
+
+    gsc_token = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
+    gsc_meta = f'<meta name="google-site-verification" content="{gsc_token}">' if gsc_token else '<!-- Google Search Console verification meta tag: Set GOOGLE_SITE_VERIFICATION env var or use HTML file verification -->'
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{page_title}</title>
-  <meta name="description" content="Official Android application of BJ JEWELLERS (BALAMURUGAN JEWEL MANUFACTURERS), Coimbatore. Real-time CJA Coimbatore gold rates, Chennai MJDTA rates, MCX bullion, historical price charts, AI market outlook, and offline jewellery tools.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  <meta name="keywords" content="{keywords}">
+  <meta name="author" content="BALAMURUGAN JEWEL MANUFACTURERS">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="googlebot" content="index, follow">
+  <link rel="canonical" href="{canonical_url}">
+  {gsc_meta}
+
+  <!-- Preconnect & DNS-Prefetch for Speed -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Favicons and App Icons -->
-  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/static/site.webmanifest">
   <meta name="theme-color" content="#0B1728">
 
-  <!-- Open Graph / Social Sharing -->
+  <!-- Open Graph / Social Sharing (Absolute URLs for Search & Social Crawlers) -->
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:site_name" content="BJ JEWELLERS">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{page_title}">
-  <meta property="og:description" content="Official Android application of BJ JEWELLERS (BALAMURUGAN JEWEL MANUFACTURERS), Coimbatore. Real-time gold & silver market rates, charts, AI forecast and offline calculator.">
-  <meta property="og:image" content="/static/og-preview.png">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="{canonical_url}">
+  <meta property="og:image" content="https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png">
+  <meta property="og:image:secure_url" content="https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png">
+  <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BJ JEWELLERS — Live Gold & Silver Market Rates, Coimbatore">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{page_title}">
-  <meta name="twitter:description" content="Official Android application of BJ JEWELLERS, Coimbatore. Real-time bullion rates, charts, and offline calculator.">
-  <meta name="twitter:image" content="/static/og-preview.png">
+  <meta name="twitter:title" content="{title}">
+  <meta name="twitter:description" content="{description}">
+  <meta name="twitter:image" content="https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png">
+  <meta name="twitter:image:alt" content="BJ JEWELLERS Coimbatore">
 
-  <!-- JSON-LD Structured Data -->
+  <!-- JSON-LD Structured Data: LocalBusiness, Organization, WebSite & SoftwareApplication -->
   <script type="application/ld+json">
   {{
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "BJ JEWELLERS",
-    "operatingSystem": "Android 8.0+",
-    "applicationCategory": "FinanceApplication",
-    "offers": {{
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "INR"
-    }},
-    "author": {{
-      "@type": "Organization",
-      "name": "BALAMURUGAN JEWEL MANUFACTURERS",
-      "address": {{
-        "@type": "PostalAddress",
-        "streetAddress": "No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park",
-        "addressLocality": "Coimbatore",
-        "addressRegion": "Tamil Nadu",
-        "postalCode": "641001",
-        "addressCountry": "IN"
+    "@graph": [
+      {{
+        "@type": ["JewelryStore", "LocalBusiness"],
+        "@id": "https://bj-jewellers-gold-rate.onrender.com/#localbusiness",
+        "name": "BJ JEWELLERS",
+        "legalName": "BALAMURUGAN JEWEL MANUFACTURERS",
+        "alternateName": [
+          "BJ Jewellers Coimbatore",
+          "Balamurugan Jewel Manufacturers",
+          "BJ Gold Rate",
+          "Balamurugan Jewellers"
+        ],
+        "description": "Premier gold ornaments manufacturer and wholesale bullion benchmark provider in Sukrawarpettai, Coimbatore. Official publisher of daily Coimbatore Jewellers Association (CJA) benchmark rates.",
+        "url": "https://bj-jewellers-gold-rate.onrender.com/",
+        "logo": "https://bj-jewellers-gold-rate.onrender.com/static/favicons/android-chrome-512x512.png",
+        "image": "https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png",
+        "telephone": "+91 8825425541",
+        "email": "balamuruganjewelcoimbatore@gmail.com",
+        "priceRange": "₹₹₹",
+        "currenciesAccepted": "INR",
+        "paymentAccepted": "Cash, Bank Transfer, UPI",
+        "address": {{
+          "@type": "PostalAddress",
+          "streetAddress": "No. 519, Near Murugan Temple, Sukrawarpettai, Gandhi Park",
+          "addressLocality": "Coimbatore",
+          "addressRegion": "Tamil Nadu",
+          "postalCode": "641001",
+          "addressCountry": "IN"
+        }},
+        "geo": {{
+          "@type": "GeoCoordinates",
+          "latitude": 11.0028,
+          "longitude": 76.9535
+        }},
+        "openingHoursSpecification": [
+          {{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+            "opens": "09:30",
+            "closes": "20:30"
+          }}
+        ],
+        "founder": {{
+          "@type": "Person",
+          "name": "Balamurugan"
+        }},
+        "identifier": "UDYAM-TN-03-0020333",
+        "sameAs": [
+          "https://github.com/CHANDRUB2023/bj-jewellers-releases"
+        ]
       }},
-      "telephone": "+91 8825425541"
-    }}
+      {{
+        "@type": "Organization",
+        "@id": "https://bj-jewellers-gold-rate.onrender.com/#organization",
+        "name": "BALAMURUGAN JEWEL MANUFACTURERS",
+        "alternateName": "BJ JEWELLERS",
+        "url": "https://bj-jewellers-gold-rate.onrender.com/",
+        "logo": "https://bj-jewellers-gold-rate.onrender.com/static/favicons/android-chrome-512x512.png",
+        "contactPoint": {{
+          "@type": "ContactPoint",
+          "telephone": "+91 8825425541",
+          "contactType": "Customer Service & Wholesale Inquiries",
+          "areaServed": "IN",
+          "availableLanguage": ["en", "ta"]
+        }},
+        "taxID": "UDYAM-TN-03-0020333"
+      }},
+      {{
+        "@type": "WebSite",
+        "@id": "https://bj-jewellers-gold-rate.onrender.com/#website",
+        "url": "https://bj-jewellers-gold-rate.onrender.com/",
+        "name": "BJ JEWELLERS",
+        "alternateName": "BJ Jewellers Coimbatore",
+        "description": "Official website for BJ Jewellers live gold rates and Android app.",
+        "publisher": {{
+          "@id": "https://bj-jewellers-gold-rate.onrender.com/#organization"
+        }},
+        "inLanguage": "en-IN"
+      }},
+      {{
+        "@type": "SoftwareApplication",
+        "@id": "https://bj-jewellers-gold-rate.onrender.com/#app",
+        "name": "BJ JEWELLERS Gold Rate App",
+        "operatingSystem": "Android 8.0+",
+        "applicationCategory": "FinanceApplication",
+        "softwareVersion": "{ver_name}",
+        "fileSize": "{size_mb}",
+        "downloadUrl": "https://bj-jewellers-gold-rate.onrender.com/download/apk",
+        "offers": {{
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        }},
+        "author": {{
+          "@id": "https://bj-jewellers-gold-rate.onrender.com/#organization"
+        }}
+      }}
+    ]
   }}
   </script>
   <style>
@@ -1262,35 +1409,26 @@ def get_public_html(request: Request, latest_release: AppRelease, page_title: st
 </html>
 """
 
-PAGE_TITLES = {
-    "/": "BJ JEWELLERS | Gold & Silver Market Rates",
-    "/features": "Application Features | BJ JEWELLERS",
-    "/download": "Download Android App | BJ JEWELLERS",
-    "/installation-guide": "Installation Guide | BJ JEWELLERS",
-    "/guide": "Installation Guide | BJ JEWELLERS",
-    "/about": "About Us | BJ JEWELLERS",
-    "/contact": "Contact & Support | BJ JEWELLERS",
-    "/faq": "Frequently Asked Questions | BJ JEWELLERS",
-}
-
 @router.get("/", response_class=HTMLResponse)
 @router.get("/download", response_class=HTMLResponse)
 @router.get("/features", response_class=HTMLResponse)
 @router.get("/installation-guide", response_class=HTMLResponse)
-@router.get("/guide", response_class=HTMLResponse)
 @router.get("/about", response_class=HTMLResponse)
 @router.get("/contact", response_class=HTMLResponse)
 @router.get("/faq", response_class=HTMLResponse)
 async def public_landing_page(request: Request, db: Session = Depends(get_db)):
     path = request.url.path
-    title = PAGE_TITLES.get(path, "BJ JEWELLERS | Gold & Silver Market Rates")
     latest_release = (
         db.query(AppRelease)
         .filter(AppRelease.is_active == True)
         .order_by(desc(AppRelease.version_code))
         .first()
     )
-    return HTMLResponse(content=get_public_html(request, latest_release, page_title=title))
+    return HTMLResponse(content=get_public_html(request, latest_release, page_path=path))
+
+@router.get("/guide")
+async def guide_legacy_redirect():
+    return RedirectResponse(url="/installation-guide", status_code=301)
 
 @router.get("/screenshots")
 async def screenshots_legacy_redirect():
@@ -1300,18 +1438,32 @@ PRIVACY_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy | BJ JEWELLERS — Balamurugan Jewel Manufacturers</title>
-  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Privacy Policy | BJ Jewellers Coimbatore — Balamurugan Jewel Manufacturers</title>
+  <meta name="description" content="Privacy Policy for BJ JEWELLERS Android app and website (BALAMURUGAN JEWEL MANUFACTURERS), Coimbatore. Information protection, device activation, and data safety.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://bj-jewellers-gold-rate.onrender.com/privacy-policy">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:site_name" content="BJ JEWELLERS">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Privacy Policy | BJ Jewellers Coimbatore">
+  <meta property="og:description" content="Privacy Policy for BJ JEWELLERS Android application and website by Balamurugan Jewel Manufacturers, Coimbatore.">
+  <meta property="og:url" content="https://bj-jewellers-gold-rate.onrender.com/privacy-policy">
+  <meta property="og:image" content="https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privacy Policy | BJ Jewellers Coimbatore">
+  <meta name="twitter:image" content="https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/static/site.webmanifest">
   <meta name="theme-color" content="#0B1728">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1543,18 +1695,32 @@ TERMS_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Terms & Conditions | BJ JEWELLERS — Balamurugan Jewel Manufacturers</title>
-  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
-  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Terms & Conditions | BJ Jewellers Coimbatore — Balamurugan Jewel Manufacturers</title>
+  <meta name="description" content="Terms & Conditions of service for BJ JEWELLERS Android application and website by BALAMURUGAN JEWEL MANUFACTURERS, Coimbatore.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://bj-jewellers-gold-rate.onrender.com/terms">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:site_name" content="BJ JEWELLERS">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Terms & Conditions | BJ Jewellers Coimbatore">
+  <meta property="og:description" content="Terms and Conditions of service for BJ JEWELLERS application and website, Coimbatore.">
+  <meta property="og:url" content="https://bj-jewellers-gold-rate.onrender.com/terms">
+  <meta property="og:image" content="https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Terms & Conditions | BJ Jewellers Coimbatore">
+  <meta name="twitter:image" content="https://bj-jewellers-gold-rate.onrender.com/static/og-preview.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="48x48" href="/static/favicons/favicon-48x48.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/static/favicons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="manifest" href="/static/site.webmanifest">
   <meta name="theme-color" content="#0B1728">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1753,13 +1919,19 @@ TERMS_HTML = """<!DOCTYPE html>
 </html>
 """
 
-@router.get("/privacy", response_class=HTMLResponse)
 @router.get("/privacy-policy", response_class=HTMLResponse)
 async def privacy_policy_page():
     return HTMLResponse(content=PRIVACY_HTML)
 
+@router.get("/privacy")
+async def privacy_legacy_redirect():
+    return RedirectResponse(url="/privacy-policy", status_code=301)
+
 @router.get("/terms", response_class=HTMLResponse)
-@router.get("/terms-and-conditions", response_class=HTMLResponse)
 async def terms_page():
     return HTMLResponse(content=TERMS_HTML)
+
+@router.get("/terms-and-conditions")
+async def terms_legacy_redirect():
+    return RedirectResponse(url="/terms", status_code=301)
 

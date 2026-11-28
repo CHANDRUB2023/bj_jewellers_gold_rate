@@ -53,6 +53,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"
+        path = request.url.path
+        if path.startswith("/owner") or path.startswith("/admin") or path.startswith("/api"):
+            response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
         if getattr(settings, "APP_ENV", "development") == "production":
             response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         return response
@@ -68,7 +71,7 @@ app.add_middleware(
 )
 
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, PlainTextResponse
 
 ERROR_DESCRIPTIONS = {
     400: ("Invalid Request", "The server could not understand the request due to invalid parameters."),
@@ -184,30 +187,80 @@ Allow: /contact
 Allow: /faq
 Allow: /privacy-policy
 Allow: /terms
+Allow: /static/
 Disallow: /owner/
 Disallow: /admin/
-Disallow: /api/v1/owner/
-Disallow: /api/v1/admin/
+Disallow: /api/
 
-Sitemap: /sitemap.xml
+Sitemap: https://bj-jewellers-gold-rate.onrender.com/sitemap.xml
 """
-    return Response(content=content, media_type="text/plain")
+    return PlainTextResponse(content=content.strip() + "\n", media_type="text/plain; charset=utf-8")
 
 @app.get("/sitemap.xml", include_in_schema=False)
 async def sitemap_xml():
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>/features</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>/download</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>/installation-guide</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>/about</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>/contact</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>/faq</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>/privacy-policy</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
-  <url><loc>/terms</loc><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/download</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/features</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/installation-guide</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/about</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/contact</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/faq</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/privacy-policy</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bj-jewellers-gold-rate.onrender.com/terms</loc>
+    <lastmod>2026-11-28</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
 </urlset>"""
-    return Response(content=xml, media_type="application/xml")
+    return Response(content=xml.strip(), media_type="application/xml; charset=utf-8")
+
+# Google Search Console Verification Endpoint (HTML File Method)
+@app.get("/google{token}.html", include_in_schema=False)
+async def google_verification_file(token: str):
+    return PlainTextResponse(f"google-site-verification: google{token}.html")
 
 # Register routes
 app.include_router(public_site.router)
